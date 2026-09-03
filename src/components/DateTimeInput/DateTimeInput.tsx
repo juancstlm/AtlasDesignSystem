@@ -16,7 +16,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
-import IonIcons from "react-native-vector-icons/Ionicons";
+import IonIcons from "@react-native-vector-icons/ionicons/static";
 import moment from "moment";
 
 import { Sheet } from "../Sheet";
@@ -160,7 +160,7 @@ const DateTimeInput = ({
           disabled={disabled}
         >
           <Animated.View style={[styles.itemContainer, animatedBorderStyle]}>
-            <View pointerEvents="none" style={styles.labelContainer}>
+            <View style={styles.labelContainer}>
               <Animated.Text style={[styles.label, animatedLabelStyles]}>
                 {label}
               </Animated.Text>
@@ -258,6 +258,7 @@ const useStyles = (disabled: boolean) =>
           labelContainer: {
             left: t.size.baseSize * 2,
             position: "absolute",
+            pointerEvents: "none",
           },
           label: {
             color: !disabled

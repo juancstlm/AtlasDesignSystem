@@ -21,8 +21,8 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withTiming,
-  runOnJS,
 } from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useThemedStyle } from "../../hooks/useThemedStyle";
@@ -85,7 +85,7 @@ const Sheet = ({
           easing: Easing.bezier(0.5, 0, 0, 0.75),
         },
         () => {
-          runOnJS(setOpen)(false);
+          scheduleOnRN(setOpen, false);
         }
       );
       return;
@@ -165,7 +165,7 @@ const Sheet = ({
   }
 
   return (
-    <Modal transparent visible>
+    <Modal transparent visible onRequestClose={() => setVisible(false)}>
       <View style={styles.wrapper}>{content}</View>
     </Modal>
   );

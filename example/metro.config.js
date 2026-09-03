@@ -1,4 +1,4 @@
-var path = require("path");
+const path = require("path");
 const { getDefaultConfig } = require("expo/metro-config");
 
 // const extraNodeModules = {
@@ -19,7 +19,7 @@ const extraNodeModules = new Proxy(
     get: (target, name) =>
       name in target
         ? target[name]
-        : path.join(process.cwd(), `node_modules/${name}`),
+        : path.join(__dirname, `node_modules/${name}`),
   }
 );
 

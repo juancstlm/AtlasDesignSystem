@@ -1,6 +1,6 @@
 import { Tabs } from "expo-router";
 import { TitleBar, useTheme } from "atlas-design-system";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import Ionicons from "@react-native-vector-icons/ionicons/static";
 
 export default function TabsLayout() {
   const theme = useTheme();

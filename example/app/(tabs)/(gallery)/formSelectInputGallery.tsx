@@ -16,7 +16,7 @@ type FormType = {
 
 export default function FormSelectInputGallery() {
   const styles = useStyles().styles;
-  const formRef = useRef<FormApi>();
+  const formRef = useRef<FormApi | undefined>(undefined);
 
   return (
     <ScrollView contentContainerStyle={styles.container}>

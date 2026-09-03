@@ -17,7 +17,7 @@ type FormType = {
 
 export default function FormTextInputGallery() {
   const styles = useStyles().styles;
-  const formRef = useRef<FormApi>();
+  const formRef = useRef<FormApi | undefined>(undefined);
   const [enabled, setEnabled] = useState(false);
 
   return (

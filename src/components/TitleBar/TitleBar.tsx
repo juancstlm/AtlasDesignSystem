@@ -1,12 +1,7 @@
 import React, { useCallback } from "react";
-import {
-  View,
-  StyleSheet,
-  ViewStyle,
-  SafeAreaView,
-  Pressable,
-} from "react-native";
-import IonIcons from "react-native-vector-icons/Ionicons";
+import { View, StyleSheet, ViewStyle, Pressable } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import IonIcons from "@react-native-vector-icons/ionicons/static";
 
 import { useThemedStyle } from "../../hooks";
 import { Text } from "../Text";
@@ -59,7 +54,7 @@ const TitleBar = ({
   };
 
   return (
-    <SafeAreaView style={[styles.container, containerStyle]}>
+    <SafeAreaView edges={["top"]} style={[styles.container, containerStyle]}>
       {isModal && <DragHandle size="large" />}
       <View style={styles.bar}>
         {renderBack()}

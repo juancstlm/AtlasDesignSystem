@@ -10,8 +10,8 @@ import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withTiming,
-  runOnJS,
 } from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useThemedStyle } from "../../hooks";
@@ -43,7 +43,7 @@ const BottomSheet = ({ open, children, height, setOpen }: BottomSheetProps) => {
           easing: DEFAULT_EASING,
         },
         () => {
-          runOnJS(setVisible)(false);
+          scheduleOnRN(setVisible, false);
         }
       );
       return;
@@ -74,7 +74,7 @@ const BottomSheet = ({ open, children, height, setOpen }: BottomSheetProps) => {
   }
 
   return (
-    <Modal transparent visible>
+    <Modal transparent visible onRequestClose={() => setOpen(false)}>
       <Pressable
         onPress={() => {
           setOpen(false);

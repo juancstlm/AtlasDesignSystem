@@ -151,7 +151,7 @@ const useStyles = () => {
             paddingBottom: t.size.baseSize * 2,
           },
         }),
-      []
+      [bottom.bottom]
     )
   );
 };

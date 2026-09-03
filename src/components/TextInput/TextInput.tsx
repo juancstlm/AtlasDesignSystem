@@ -204,8 +204,10 @@ const TextInput = forwardRef(
       }
     };
 
-    const handleOnBlur: RNTextInputProps["onBlur"] = ({ nativeEvent }) => {
-      onBlur?.(nativeEvent.text);
+    // RN 0.86 retyped `onBlur` to a BlurEvent, which no longer carries `text`.
+    // The input is fully controlled, so `value` is the equivalent source.
+    const handleOnBlur: RNTextInputProps["onBlur"] = () => {
+      onBlur?.(value);
       startBlurAnimation();
     };
 
@@ -229,7 +231,7 @@ const TextInput = forwardRef(
           <Animated.View
             style={[styles.itemContainer, animatedBorderStyle, containerStyle]}
           >
-            <View pointerEvents="none" style={styles.labelContainer}>
+            <View style={styles.labelContainer}>
               <Animated.Text style={[styles.label, animatedLabelStyles]}>
                 {label}
               </Animated.Text>
@@ -340,6 +342,7 @@ const useStyles = (disabled: boolean, error: boolean, multiline: boolean) =>
               ? theme.size.baseSize * 1
               : theme.size.baseSize * 2.5,
             position: "absolute",
+            pointerEvents: "none",
           },
           label: getLabelStyle(disabled, error, {
             default: {

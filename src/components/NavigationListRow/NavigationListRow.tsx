@@ -6,10 +6,16 @@ import {
   StyleProp,
   ViewStyle,
 } from "react-native";
-import IonIcons from "react-native-vector-icons/Ionicons";
+import IonIcons, {
+  IoniconsIconName,
+} from "@react-native-vector-icons/ionicons/static";
 
 import { Text } from "../Text";
 import { useThemedStyle } from "../../hooks/useThemedStyle";
+
+// Re-exported so consumers can type `iconRightName` without depending on the
+// icon package directly.
+export type { IoniconsIconName };
 
 export type NavigationListRowProps = {
   label: string;
@@ -19,7 +25,7 @@ export type NavigationListRowProps = {
   defaultPadding?: boolean;
   containerStyle?: StyleProp<ViewStyle>;
   iconRight?: React.ReactNode;
-  iconRightName?: string;
+  iconRightName?: IoniconsIconName;
 };
 
 const NavigationListRow = ({

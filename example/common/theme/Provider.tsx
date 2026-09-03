@@ -3,7 +3,7 @@ import { ThemeContext } from "atlas-design-system";
 import {
   DefaultTheme,
   ThemeProvider as NavigationThemeProvider,
-} from "@react-navigation/native";
+} from "expo-router/react-navigation";
 
 import { getThemeFromId, ThemeIdContext } from ".";
 

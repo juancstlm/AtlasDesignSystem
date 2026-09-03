@@ -5,6 +5,30 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.0] - 2026-09-02
+
+### Breaking
+
+- **The New Architecture is now required.** Minimum React Native is 0.83 and minimum React is 19.1. The legacy architecture was removed in React Native 0.85 and Reanimated 4 does not support it, so the previous `react-native: ">=0.72.0"` peer range was no longer accurate.
+- **Reanimated 4 is now required** (`react-native-reanimated: ">=4.0.0"`), and **`react-native-worklets` is a new required peer dependency**. Consumers must switch `babel.config.js` from `react-native-reanimated/plugin` to `react-native-worklets/plugin`; `babel-preset-expo` handles this on Expo SDK ≥ 55.
+- **`react-native-vector-icons` is replaced by `@react-native-vector-icons/ionicons`** (the scoped per-family packages introduced in v12). This peer dependency is now **required** rather than optional — `Chevron`, `TitleBar`, `DateTimeInput`, and `NavigationListRow` import it unconditionally.
+- **`NavigationListRowProps["iconRightName"]` narrowed from `string` to `IoniconsIconName`**, the icon package's literal-union type. The type is re-exported from the package root. Names outside the Ionicons set no longer typecheck.
+- `@react-native-community/datetimepicker` peer floor raised to `>=9.0.0` for New Architecture support.
+- `react-native-safe-area-context` peer floor raised to `>=5.6.0`.
+- Package no longer ships `.js.map` / `.d.ts.map` files. They previously pointed at `src/`, which is excluded from the published tarball, so they were always broken.
+
+### Changed
+
+- `TitleBar` now uses `SafeAreaView` from `react-native-safe-area-context` (with `edges={["top"]}`) instead of the deprecated `SafeAreaView` from `react-native`. **This changes Android behavior:** React Native's `SafeAreaView` was iOS-only and a no-op on Android, so `TitleBar` now correctly insets below the Android status bar — which is what edge-to-edge (mandatory from Expo SDK 55) requires. It also means `TitleBar` now needs a `SafeAreaProvider` ancestor, as `Sheet` and `BottomSheet` already did.
+- `Sheet` and `BottomSheet` use `scheduleOnRN` from `react-native-worklets` in place of the deprecated `runOnJS`.
+- `pointerEvents` moved from a prop to a style in `TextInput`, `SelectInput`, and `DateTimeInput`, following the React Native deprecation.
+- `TextInput`'s `onBlur` now sources its text from the controlled `value` prop. React Native 0.86 retyped the blur event to `BlurEvent`, which no longer carries `text`. The public `onBlur?: (text: string) => void` signature is unchanged.
+- TypeScript build now uses `moduleResolution: "bundler"` and `jsx: "react-jsx"`, required to read the `exports`-map types shipped by React Native 0.86, Reanimated 4, and the scoped icon packages.
+
+### Fixed
+
+- `Sheet` and `BottomSheet` now pass `onRequestClose` to their `Modal`, restoring Android hardware-back dismissal.
+
 ## [2.1.0] - 2026-02-26
 
 ### Added

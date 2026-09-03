@@ -65,7 +65,7 @@ export default function RadioOptionInputGallery() {
             return option && <CustomItem color={option.value} />;
           }}
           renderOption={(option, onPress) => (
-            <TouchableOpacity onPress={() => onPress(option)}>
+            <TouchableOpacity key={option.value} onPress={() => onPress(option)}>
               <CustomItem color={option.value} />
               <Text>{option.label}</Text>
             </TouchableOpacity>

@@ -6,16 +6,20 @@ Designed for Atlas Workout app and EzBudget budget app.
 
 ## Installation
 
+> **Atlas Design System 3.x requires the React Native New Architecture.**
+> React Native ≥ 0.83 (Expo SDK ≥ 55) and Reanimated ≥ 4 only. For older
+> projects, stay on `atlas-design-system@2.x`.
+
 Atlas Design System relies on a few peer dependencies that need to be present in your project. Install everything at once with **npm**:
 
 ```bash
-npm install atlas-design-system @react-native-community/datetimepicker informed moment react-native-reanimated react-native-safe-area-context react-native-vector-icons
+npm install atlas-design-system @react-native-vector-icons/ionicons @react-native-community/datetimepicker informed moment react-native-reanimated react-native-worklets react-native-safe-area-context
 ```
 
 —or with **Yarn**:
 
 ```bash
-yarn add atlas-design-system @react-native-community/datetimepicker informed moment react-native-reanimated react-native-safe-area-context react-native-vector-icons
+yarn add atlas-design-system @react-native-vector-icons/ionicons @react-native-community/datetimepicker informed moment react-native-reanimated react-native-worklets react-native-safe-area-context
 ```
 
 After the packages are installed, make sure to install the iOS pods:
@@ -27,13 +31,15 @@ npx pod-install ios
 Using **Expo**? You can rely on `expo install` to ensure the correct versions:
 
 ```bash
-expo install atlas-design-system @react-native-community/datetimepicker react-native-reanimated react-native-safe-area-context react-native-vector-icons
+npx expo install atlas-design-system @react-native-vector-icons/ionicons @react-native-community/datetimepicker react-native-reanimated react-native-worklets react-native-safe-area-context
 ```
 
 > **Note**
-> • React Native ≥ 0.72 is required.  
-> • Some peer dependencies (`@react-native-community/datetimepicker`, `informed`, `moment`, `react-native-vector-icons`) are optional — only install them if you use the components that need them.  
-> • Follow the React-Native-Reanimated [installation guide](https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/installation/) and enable the Babel plugin if you haven't already.  
+> • Requires the **New Architecture** — React Native ≥ 0.83 and React ≥ 19.1. The legacy architecture was removed in React Native 0.85, and Reanimated 4 does not support it.
+> • Reanimated 4 moved worklets into a separate package. Your `babel.config.js` must use `react-native-worklets/plugin` (**not** the old `react-native-reanimated/plugin`). On Expo SDK ≥ 55, `babel-preset-expo` wires this up for you.
+> • Wrap your app in `SafeAreaProvider` from `react-native-safe-area-context` — `TitleBar`, `Sheet`, and `BottomSheet` read safe-area insets.
+> • Some peer dependencies (`@react-native-community/datetimepicker`, `informed`, `moment`) are optional — only install them if you use the components that need them. `@react-native-vector-icons/ionicons` is **required**; several components import it directly.
+> • Follow the React-Native-Reanimated [installation guide](https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/installation/).
 > • After installing, run `npx pod-install` to link native iOS dependencies.
 
 ## Usage

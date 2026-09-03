@@ -3,7 +3,7 @@ import { ScrollView, View, StyleSheet } from "react-native";
 
 import { Text, useThemedStyle, TextInput } from "atlas-design-system";
 
-export default function textGallery() {
+export default function TextGallery() {
   const styles = useStyles().styles;
 
   const [sampleText, setSetsampleText] = useState("The quick brown fox");

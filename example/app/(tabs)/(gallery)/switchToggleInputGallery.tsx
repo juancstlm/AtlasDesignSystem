@@ -7,7 +7,7 @@ export default function DateTimeInputGallery() {
   const [value, setValue] = useState<boolean>();
 
   const error = useMemo(() => {
-    if (value == undefined) {
+    if (value === undefined) {
       return "Must toggle this field";
     }
     return;

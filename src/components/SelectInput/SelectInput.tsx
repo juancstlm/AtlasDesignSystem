@@ -148,7 +148,7 @@ function SelectInput<T>({
     <View style={containerStyle}>
       <TouchableOpacity onPress={() => setSheetOpen(true)}>
         <Animated.View style={[styles.itemContainer, animatedBorderStyle]}>
-          <View pointerEvents="none" style={styles.labelContainer}>
+          <View style={styles.labelContainer}>
             <Animated.Text style={[styles.label, animatedLabelStyles]}>
               {label}
             </Animated.Text>
@@ -211,6 +211,7 @@ const useStyles = () =>
           labelContainer: {
             left: theme.size.baseSize * 2,
             position: "absolute",
+            pointerEvents: "none",
           },
           label: {
             color: theme.colors.foregroundHighContrast,

@@ -6,7 +6,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 import { StyleSheet } from "react-native";
-import IonIcons from "react-native-vector-icons/Ionicons";
+import IonIcons from "@react-native-vector-icons/ionicons/static";
 
 import { useThemedStyle } from "../../hooks";
 import { DEFAULT_TIMING_CONFIG } from "../../constants/animations";

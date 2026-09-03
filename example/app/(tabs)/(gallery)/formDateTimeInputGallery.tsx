@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { Alert, ScrollView, StyleSheet } from "react-native";
 
 import { FormApi } from "informed";
@@ -18,17 +18,17 @@ type FormType = {
 
 export default function FormDateTimeInputGallery() {
   const styles = useStyles().styles;
-  const formRef = useRef<FormApi>();
+  const formRef = useRef<FormApi | undefined>(undefined);
   const [enabled, setEnabled] = useState(false);
 
-  const initialValues = useRef<FormType>({ favorite_day: new Date() });
+  const initialValues = useMemo<FormType>(() => ({ favorite_day: new Date() }), []);
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Form
         validateOn="change"
         allowEmptyStrings={false}
-        initialValues={initialValues.current}
+        initialValues={initialValues}
         onSubmit={(formState) => {
           const { values } = formState;
           const typedValue: FormType = values;

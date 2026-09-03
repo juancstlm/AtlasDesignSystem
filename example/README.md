@@ -1,50 +1,54 @@
-# Welcome to your Expo app 👋
+# Atlas Design System — example app
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+The development harness and component gallery for [`atlas-design-system`](../). Every
+component in the library has a screen here, so this is both the place to build new
+components and a visual reference for existing ones.
 
-## Get started
+- **Expo SDK 57** / React Native 0.86 / React 19.2
+- New Architecture only (the legacy architecture was removed in React Native 0.85)
+- Routing via `expo-router` v57 with typed routes
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-    npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Running it
 
 ```bash
-npm run reset-project
+cd example
+yarn
+yarn ios      # or: yarn android
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+`yarn ios` / `yarn android` run `expo run:*`, which builds the native project. The
+`ios/` and `android/` directories are committed; regenerate them with
+`npx expo prebuild --clean` after changing native config in `app.json`.
 
-## Learn more
+## How it links to the library
 
-To learn more about developing your project with Expo, look at the following resources:
+There is no `atlas-design-system` entry in `package.json` and no symlink. The
+library is resolved straight from source:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+- **Metro** — `metro.config.js` maps `atlas-design-system` to `../src` via
+  `resolver.extraNodeModules`, and adds `../src` to `watchFolders` so edits to the
+  library hot-reload.
+- **TypeScript** — `tsconfig.json` maps the same specifier to `../src`.
 
-## Join the community
+Both point at `../src` rather than the built `../dist`, so you never need to run
+`yarn build` in the library to work on the example.
 
-Join our community of developers creating universal apps.
+## Layout
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+| Path | What's in it |
+| --- | --- |
+| `app/(tabs)/(gallery)/` | One screen per component, plus `colorsGallery` for the theme palette |
+| `app/(tabs)/settings.tsx` | Light/dark theme toggle |
+| `common/theme/` | `ThemeProvider`, the custom dark theme, and the theme-id context |
+| `components/` | Helpers used by the gallery screens |
+
+Adding a component to the gallery means adding a screen under
+`app/(tabs)/(gallery)/`, registering it in that group's `_layout.tsx`, and linking
+to it from `index.tsx`.
+
+## Checks
+
+```bash
+npx tsc --noEmit   # type-checks the app and the library source together
+yarn lint          # eslint-config-expo, flat config
+```
