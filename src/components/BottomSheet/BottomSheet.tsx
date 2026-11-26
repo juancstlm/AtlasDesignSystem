@@ -42,8 +42,11 @@ const BottomSheet = ({ open, children, height, setOpen }: BottomSheetProps) => {
           duration: 200,
           easing: DEFAULT_EASING,
         },
-        () => {
-          scheduleOnRN(setVisible, false);
+        (finished) => {
+          // An open that cuts this slide short ends it unfinished: only a slide that ran to its end hides the sheet.
+          if (finished) {
+            scheduleOnRN(setVisible, false);
+          }
         }
       );
       return;

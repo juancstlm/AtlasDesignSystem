@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.0] - 2026-11-25
+
+### Added
+
+- `TitleBar` takes `backButtonLabel` (default `"Back"`) and `backButtonTestID`. The icon-only back button now has `accessibilityRole="button"` and a VoiceOver label.
+
+### Fixed
+
+- `Sheet` no longer closes itself when it is opened again while its fade-out is still running (for example, opened within ~200 ms of mounting or closing). Only a fade-out that runs to its end calls `setOpen(false)`.
+- `BottomSheet` had the same race: reopening during its slide-out hid the sheet while `open` stayed `true`. Only a slide-out that runs to its end hides it now.
+
 ## [3.0.0] - 2026-09-02
 
 ### Breaking

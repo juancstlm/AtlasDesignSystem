@@ -84,8 +84,11 @@ const Sheet = ({
           duration: 200,
           easing: Easing.bezier(0.5, 0, 0, 0.75),
         },
-        () => {
-          scheduleOnRN(setOpen, false);
+        (finished) => {
+          // An open that cuts this fade short ends it unfinished: only a fade that ran to its end closes.
+          if (finished) {
+            scheduleOnRN(setOpen, false);
+          }
         }
       );
       return;

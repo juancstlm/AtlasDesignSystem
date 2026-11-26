@@ -17,6 +17,9 @@ export type TitleBarProps = {
   canGoBack?: boolean;
   type?: "modal" | "default";
   containerStyle?: ViewStyle;
+  /** VoiceOver label of the back button (it is an icon only). */
+  backButtonLabel?: string;
+  backButtonTestID?: string;
 };
 
 const TitleBar = ({
@@ -27,6 +30,8 @@ const TitleBar = ({
   titleComponent,
   type = "default",
   containerStyle = {},
+  backButtonLabel = "Back",
+  backButtonTestID,
 }: TitleBarProps) => {
   const isModal = type === "modal";
   const styles = useStyles(canGoBack, isModal).styles;
@@ -43,7 +48,13 @@ const TitleBar = ({
       return null;
     }
     return (
-      <Pressable style={styles.backButtonContainer} onPress={handleOnBackPress}>
+      <Pressable
+        style={styles.backButtonContainer}
+        onPress={handleOnBackPress}
+        accessibilityRole="button"
+        accessibilityLabel={backButtonLabel}
+        testID={backButtonTestID}
+      >
         <IonIcons
           style={styles.backButton}
           name="chevron-back-outline"
