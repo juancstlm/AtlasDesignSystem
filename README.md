@@ -75,7 +75,7 @@ export default function MyApp() {
 ## Running the example app
 The example app is provided as a way to test and develop the design system. It also serves as a gallery showcasing all the components and features.
 
-To run the example app, execute:
+To run the example app, use Node 22 or later (`nvm use` picks up `.nvmrc`), then execute:
 
 ```bash
 cd example && yarn && yarn ios
