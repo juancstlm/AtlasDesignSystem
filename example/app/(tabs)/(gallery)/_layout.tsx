@@ -5,10 +5,10 @@ export default function GalleryLayout() {
   return (
     <Stack
       screenOptions={{
-        header: ({ options, navigation }) => (
+        header: ({ options, navigation, back }) => (
           <TitleBar
             title={options.title}
-            canGoBack={navigation.canGoBack()}
+            canGoBack={!!back}
             onBackPressed={() => {
               navigation.goBack();
             }}

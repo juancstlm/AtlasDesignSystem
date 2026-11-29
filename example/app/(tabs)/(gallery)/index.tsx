@@ -1,10 +1,11 @@
 import { ScrollView, StyleSheet } from "react-native";
-import { router } from "expo-router";
+import { useRouter } from "expo-router";
 import { NavigationListRow, Text, useThemedStyle } from "atlas-design-system";
 import { useCallback } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function Index() {
+  const router = useRouter();
   const styles = useStyles().styles;
   return (
     <ScrollView contentContainerStyle={styles.container}>
