@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.2.0] - 2026-11-29
+
+### Fixed
+
+- The type declarations now work with React Native 0.87 and later (Expo SDK 58). React Native 0.87 replaced its TypeScript types, and the 3.1.0 declarations referenced two names it removed: `ReturnKeyType` and `StyleSheet.NamedStyles`. With `skipLibCheck` on (Expo's default), those types quietly became `any`. With it off, they failed to compile. 3.2.0 uses names that exist in both the old and the new types, so projects on React Native 0.83 to 0.86 see no change.
+- `TitleBar` now updates its title spacing when `canGoBack` or `type` changes. It used to keep the spacing from its first render, so a header that first rendered with `canGoBack={false}` drew the back chevron over the title once `canGoBack` became `true`. Expo Router 58 makes this easy to hit, because `navigation.canGoBack()` can return a stale `false` while a header renders. In a stack header, pass `canGoBack={!!back}` from the header props instead.
+- Components no longer pass dependency arrays to `useAnimatedStyle`. Reanimated ignores them on native, and from 4.7 it logs a development warning about them ("Dependencies should only be used on the web").
+
+### Changed
+
+- `Search`'s `returnKeyType` prop now accepts any `ReturnKeyTypeOptions` value. It used to accept only `done`, `go`, `next`, `search` and `send`, and those five still type-check.
+- Checked against React Native 0.88.1, React 19.3, Reanimated 4.7.1 and react-native-worklets 0.13.0, the Expo SDK 58 versions. Peer dependency ranges are unchanged.
+- Working on this repo now needs Node 22 (`.nvmrc`), because React Native 0.88 won't install on Node 20. The published package's `engines` field still says Node 20.19.4 or later.
+
 ## [3.1.0] - 2026-11-25
 
 ### Added
