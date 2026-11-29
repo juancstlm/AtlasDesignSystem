@@ -125,7 +125,7 @@ function SelectInput<T>({
         Extrapolation.CLAMP
       ),
     };
-  }, [labelFontSizeInterpolationOutputRange]);
+  });
 
   const animatedValueStyle = useAnimatedStyle(() => {
     return {
@@ -137,7 +137,7 @@ function SelectInput<T>({
         },
       ],
     };
-  }, [animatedValue]);
+  });
 
   const handleOptionPress = useCallback((option: Option<T>) => {
     onChange(option);

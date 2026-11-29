@@ -3,7 +3,7 @@ import {
   StyleSheet,
   View,
   ViewStyle,
-  ReturnKeyType,
+  ReturnKeyTypeOptions,
   TouchableOpacity,
   LayoutChangeEvent,
   StyleProp,
@@ -32,7 +32,7 @@ export type SearchProps = {
   placeholder?: string;
   label: string;
   containerStyle?: StyleProp<ViewStyle>;
-  returnKeyType?: ReturnKeyType;
+  returnKeyType?: ReturnKeyTypeOptions;
 } & Omit<
   TextInputProps,
   "returnKeyType" | "onFocus" | "onBlur" | "onChangeText"
@@ -67,8 +67,7 @@ const Search = ({
   const animatedCancelButtonStyle = useAnimatedStyle(
     () => ({
       opacity: focused.value,
-    }),
-    [focused]
+    })
   );
 
   const animatedSearchInput = useAnimatedStyle(
@@ -78,8 +77,7 @@ const Search = ({
         [0, 1],
         [100, ((minWidth - CANCEL_BUTTON_WIDTH) / minWidth) * 100]
       )}%`,
-    }),
-    [focused, minWidth]
+    })
   );
 
   const onPressCancel = useCallback(() => {

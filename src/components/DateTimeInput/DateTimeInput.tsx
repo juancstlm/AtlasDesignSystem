@@ -138,7 +138,7 @@ const DateTimeInput = ({
         labelFontSizeInterpolationOutputRange
       ),
     };
-  }, [labelFontSizeInterpolationOutputRange]);
+  });
 
   const animatedValueStyle = useAnimatedStyle(() => {
     return {

@@ -31,7 +31,7 @@ export default function Chevron({ direction = "down" }: ChevronProps) {
         { rotateX: `${interpolate(rotation.value, [0, 1], [0, 180])}deg` },
       ],
     };
-  }, [rotation]);
+  });
 
   return (
     <Animated.View style={animatedChevronStyle}>

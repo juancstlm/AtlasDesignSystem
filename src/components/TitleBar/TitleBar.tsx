@@ -143,7 +143,7 @@ const useStyles = (canGoBack: boolean, isModal: boolean) =>
             color: theme.colors.foreground,
           },
         }),
-      []
+      [canGoBack, isModal]
     )
   );
 

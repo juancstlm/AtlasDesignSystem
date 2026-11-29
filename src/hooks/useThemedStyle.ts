@@ -1,12 +1,14 @@
-import { StyleSheet } from 'react-native';
+import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
 import { useMemo } from 'react';
 
 import useTheme from '../hooks/useTheme';
 import { AtlasTheme } from '../types/theme';
 
-export declare type ThemedStyleCreator<T extends StyleSheet.NamedStyles<unknown>> = (theme: AtlasTheme) => T;
+type NamedStyles<T> = { [P in keyof T]: ViewStyle | TextStyle | ImageStyle };
 
-export const useThemedStyle = <T extends StyleSheet.NamedStyles<unknown>>(creator: ThemedStyleCreator<T>) => {
+export declare type ThemedStyleCreator<T extends NamedStyles<unknown>> = (theme: AtlasTheme) => T;
+
+export const useThemedStyle = <T extends NamedStyles<unknown>>(creator: ThemedStyleCreator<T>) => {
   const theme = useTheme();
 
   const styles = useMemo(() => creator(theme), [theme, creator]);
