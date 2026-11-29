@@ -1,4 +1,4 @@
-import { Tabs } from "expo-router";
+import { Tabs, useCanGoBack } from "expo-router";
 import { TitleBar, useTheme } from "atlas-design-system";
 import Ionicons from "@react-native-vector-icons/ionicons/static";
 
@@ -25,9 +25,8 @@ export default function TabsLayout() {
         name="settings"
         options={{
           header: ({ options, navigation }) => (
-            <TitleBar
+            <TabHeader
               title={options.title}
-              canGoBack={navigation.canGoBack()}
               onBackPressed={() => {
                 navigation.goBack();
               }}
@@ -40,5 +39,20 @@ export default function TabsLayout() {
         }}
       />
     </Tabs>
+  );
+}
+
+// Reads canGoBack with the hook: calling navigation.canGoBack() while rendering
+// the header returns a stale value on SDK 58 and logs a warning.
+function TabHeader({
+  title,
+  onBackPressed,
+}: {
+  title?: string;
+  onBackPressed: () => void;
+}) {
+  const canGoBack = useCanGoBack();
+  return (
+    <TitleBar title={title} canGoBack={canGoBack} onBackPressed={onBackPressed} />
   );
 }

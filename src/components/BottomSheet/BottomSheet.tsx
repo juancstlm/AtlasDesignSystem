@@ -69,7 +69,7 @@ const BottomSheet = ({ open, children, height, setOpen }: BottomSheetProps) => {
     return {
       transform: [{ translateY: position.value }],
     };
-  }, [position]);
+  });
 
   // // Don't render anything if it's not visible
   if (!visible) {

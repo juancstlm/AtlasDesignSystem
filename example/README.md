@@ -4,9 +4,10 @@ The development harness and component gallery for [`atlas-design-system`](../). 
 component in the library has a screen here, so this is both the place to build new
 components and a visual reference for existing ones.
 
-- **Expo SDK 57** / React Native 0.86 / React 19.2
+- **Expo SDK 58** / React Native 0.88 / React 19.3
 - New Architecture only (the legacy architecture was removed in React Native 0.85)
-- Routing via `expo-router` v57 with typed routes
+- Routing via `expo-router` v58 with typed routes
+- Node 22 or later (`nvm use` reads the repo's `.nvmrc`)
 
 ## Running it
 

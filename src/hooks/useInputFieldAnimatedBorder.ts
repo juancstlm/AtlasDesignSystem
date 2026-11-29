@@ -17,8 +17,7 @@ export const useInputFieldAnimatedBorder = (initialColor: string) => {
   const borderStyle = useAnimatedStyle(
     () => ({
       borderColor: inputBorderColor.value,
-    }),
-    []
+    })
   );
 
   return {

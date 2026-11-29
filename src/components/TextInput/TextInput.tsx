@@ -105,7 +105,7 @@ const TextInput = forwardRef(
   ) => {
     const { styles, theme } = useStyles(disabled, !!error, !!multiline);
 
-    const inputRef = useRef<RNTextInput>(null);
+    const inputRef = useRef<React.ComponentRef<typeof RNTextInput>>(null);
 
     useImperativeHandle(ref, () => ({
       focus: () => {
@@ -156,7 +156,7 @@ const TextInput = forwardRef(
           labelFontSizeInterpolationOutputRange
         ),
       };
-    }, [labelFontSizeInterpolationOutputRange]);
+    });
 
     const animatedInputStyles = useAnimatedStyle(() => {
       return {
