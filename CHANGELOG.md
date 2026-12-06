@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [3.3.0] - 2026-12-06
+
+### Changed
+
+- `SwitchToggle` draws its ON track in your theme's `colors.primary`. It used to take the platform accent, which is system green on iOS. On Android the thumb is `colors.primary` too while the switch is on. The OFF track, the OFF thumb and the iOS thumb keep the platform defaults. A theme whose primary isn't green gets switches in a new colour, and your code doesn't need to change.
+
 ## [3.2.0] - 2026-11-29
 
 ### Fixed

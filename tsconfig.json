@@ -107,5 +107,5 @@
     "skipLibCheck": true /* Skip type checking all .d.ts files. */
   },
   "include": ["src/**/*.ts", "src/**/*.tsx"],
-  "exclude": ["node_modules", "example", "dist"]
+  "exclude": ["node_modules", "example", "dist", "src/**/*.test.ts", "src/**/*.test.tsx"]
 }
