@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 import {
+  Platform,
   StyleProp,
   StyleSheet,
   Switch,
@@ -51,6 +52,14 @@ const SwitchToggle = ({
     styles.itemContainer.borderColor,
   ]);
 
+  // ON track uses the theme's primary colour instead of the platform accent
+  // (system green on iOS). The OFF track is left to the platform. Android
+  // also tints the thumb while ON, as Material does with its accent colour;
+  // the OFF thumb stays the platform default.
+  const trackColor = { true: theme.colors.primary };
+  const thumbColor =
+    Platform.OS === "android" && value ? theme.colors.primary : undefined;
+
   return (
     <View style={[styles.container, containerStyle]}>
       <TouchableOpacity testID={testId} style={touchableStyle}>
@@ -66,6 +75,8 @@ const SwitchToggle = ({
             style={switchStyle.switch}
             onValueChange={onChange}
             value={value}
+            trackColor={trackColor}
+            thumbColor={thumbColor}
           />
         </Animated.View>
       </TouchableOpacity>

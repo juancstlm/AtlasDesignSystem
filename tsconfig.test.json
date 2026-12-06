@@ -1,0 +1,10 @@
+{
+  // Type-checks the Jest tests, which tsconfig.json excludes so they never
+  // reach dist/.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx"],
+  "exclude": ["node_modules", "example", "dist"]
+}
