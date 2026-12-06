@@ -7,9 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.3.0] - 2026-12-06
+
 ### Changed
 
-- `SwitchToggle` now draws its ON track in your theme's `colors.primary` instead of the platform accent (system green on iOS). On Android the thumb is also `colors.primary` while the switch is on. The OFF track, the OFF thumb and the iOS thumb keep the platform defaults. If your theme's primary isn't green, your switches change colour; there is nothing to update in code.
+- `SwitchToggle` draws its ON track in your theme's `colors.primary`. It used to take the platform accent, which is system green on iOS. On Android the thumb is `colors.primary` too while the switch is on. The OFF track, the OFF thumb and the iOS thumb keep the platform defaults. A theme whose primary isn't green gets switches in a new colour, and your code doesn't need to change.
 
 ## [3.2.0] - 2026-11-29
 
