@@ -127,10 +127,8 @@ const TextInput = forwardRef(
         isInitialMount.current = false;
         animatedValue.value = value ? 1 : 0;
       }
-      if (inputRef.current?.isFocused()) {
-        return;
-      }
-
+      // The label follows `value` whether or not the field has the focus: an
+      // app keypad changes `value` without a text change from the input.
       if (!isInitialMount.current) {
         animatedValue.value = withTiming(value ? 1 : 0, DEFAULT_TIMING_CONFIG);
       }

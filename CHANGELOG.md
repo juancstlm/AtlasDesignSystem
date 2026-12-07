@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.3.1] - 2026-12-07
+
+### Fixed
+
+- `TextInput` moves its label when `value` changes while the field has the focus. It used to move the label only for text typed on the system keyboard, or for a `value` change while the field was unfocused. A field filled by your own code while focused, such as one typed on a custom keypad, kept its label down over the new text once it had been left empty. Clearing such a field now drops the label at once, as backspacing on the system keyboard already did.
+
 ## [3.3.0] - 2026-12-06
 
 ### Changed
