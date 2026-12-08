@@ -76,6 +76,11 @@ export type TextInputProps = {
   caption?: string;
   keyboardType?: KeyboardTypeOptions;
   onBlur?: (text: string) => void;
+  /**
+   * The border's colour while the field has the focus, in place of the theme's
+   * `border`. An error's border still wins.
+   */
+  focusBorderColor?: string;
   value: string;
   label: string;
   containerStyle?: StyleProp<ViewStyle>;
@@ -94,6 +99,7 @@ const TextInput = forwardRef(
       value,
       label,
       onBlur,
+      focusBorderColor,
       containerStyle,
       disabled = false,
       error,
@@ -115,6 +121,9 @@ const TextInput = forwardRef(
         inputRef?.current?.blur();
       },
     }));
+
+    const focusedBorderColor =
+      focusBorderColor ?? styles.itemContainerFocused.borderColor;
 
     const animatedValue = useSharedValue(0);
     const isInitialMount = useRef(true);
@@ -173,7 +182,7 @@ const TextInput = forwardRef(
         setBorderColor(
           error
             ? styles.itemContainerError.borderColor
-            : styles.itemContainerFocused.borderColor
+            : focusedBorderColor
         );
       } else {
         startBlurAnimation();
@@ -213,7 +222,7 @@ const TextInput = forwardRef(
       setBorderColor(
         error
           ? styles.itemContainerError.borderColor
-          : styles.itemContainerFocused.borderColor
+          : focusedBorderColor
       );
     };
 
