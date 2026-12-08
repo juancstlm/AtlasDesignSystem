@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.4.0] - 2026-12-08
+
+### Added
+
+- `TextInput` has a new `focusBorderColor` prop that sets the border's colour while the field has the focus. Without it the border uses the theme's `border` colour, as before. A field with an `error` still shows the error's border.
+
 ## [3.3.1] - 2026-12-07
 
 ### Fixed
