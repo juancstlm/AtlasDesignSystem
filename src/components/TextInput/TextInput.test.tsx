@@ -7,7 +7,12 @@ import {
   jest,
 } from "@jest/globals";
 import { TextInput as RNTextInput } from "react-native";
-import { act, render, screen } from "@testing-library/react-native";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react-native";
 import { getAnimatedStyle } from "react-native-reanimated";
 
 import { LABEL_INTERPOLATION_OUTPUT_RANGE } from "../../constants/animations";
@@ -76,5 +81,63 @@ describe("TextInput label", () => {
     const { rerender } = await render(field(""));
     await rerender(field("8"));
     expect(await labelOffset()).toBe(LIFTED);
+  });
+});
+
+describe("TextInput focus border", () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+    jest.restoreAllMocks();
+  });
+
+  const readBorder = getAnimatedStyle as unknown as (component: unknown) => {
+    borderColor: string;
+  };
+
+  // The border once its animation has run, on the box that holds the label.
+  const borderAfter = async (event: "focus" | "blur") => {
+    await fireEvent(screen.getByTestId("reps"), event);
+    await act(async () => {
+      jest.advanceTimersByTime(500);
+    });
+    return readBorder(screen.getByText("Reps").parent?.parent).borderColor;
+  };
+
+  const focusable = (props: { focusBorderColor?: string; error?: string }) => (
+    <TextInput
+      label="Reps"
+      testId="reps"
+      value="8"
+      onChangeText={() => {}}
+      {...props}
+    />
+  );
+
+  const CUSTOM = "rgba(45, 115, 200, 1)";
+
+  it("takes the caller's colour while focused and lets go of it on blur", async () => {
+    await render(focusable({ focusBorderColor: "#2d73c8" }));
+    expect(await borderAfter("focus")).toBe(CUSTOM);
+    const blurred = await borderAfter("blur");
+    expect(blurred).not.toBe(CUSTOM);
+    expect(blurred).toMatch(/, 0\)$/);
+  });
+
+  it("keeps the theme's border colour without one", async () => {
+    await render(focusable({}));
+    const focused = await borderAfter("focus");
+    expect(focused).not.toBe(CUSTOM);
+    expect(focused).toMatch(/, 1\)$/);
+  });
+
+  it("shows an error's border over the caller's colour", async () => {
+    await render(focusable({ focusBorderColor: "#2d73c8", error: "Required" }));
+    const focused = await borderAfter("focus");
+    expect(focused).not.toBe(CUSTOM);
+    expect(focused).toMatch(/, 1\)$/);
   });
 });
