@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.4.1] - 2026-12-12
+
+### Fixed
+
+- `TextInput`, `SelectInput` and `DateTimeInput` now grow with the phone's text size. React Native draws the label and the value bigger when the user picks larger text (Android's font size, iOS's Dynamic Type), but the field kept its 50 pt box and its fixed offsets, so from about 1.5× the raised label ran into the top of the value. Above 1× the box now grows by both lines, the raised label keeps its place at the top, the value moves down to sit right under it, and an empty field's label stays centred. A multiline `TextInput` grows in proportion. The field follows a change of text size while the app is open. At the default text size or smaller nothing changes.
+
 ## [3.4.0] - 2026-12-08
 
 ### Added
