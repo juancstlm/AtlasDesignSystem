@@ -35,7 +35,9 @@ import {
   ANIMATED_VALUE_TRANSLATE_Y_MULTIPLIER,
 } from "../../constants/animations";
 import { useInputFieldFontSizeInterpolationOutputRange } from "../../hooks/useInputFieldFontSizeInterpolationOutputRange";
+import { useFieldTextGrowth } from "../../hooks/useFieldTextGrowth";
 import { FIELD_HEIGHT_MULTIPLIER } from "../../constants";
+import { FieldTextGrowth } from "../../utils";
 
 const getLabelStyle = (
   disabled: boolean,
@@ -109,7 +111,21 @@ const TextInput = forwardRef(
     }: TextInputProps,
     ref
   ) => {
-    const { styles, theme } = useStyles(disabled, !!error, !!multiline);
+    const growth = useFieldTextGrowth();
+    const { styles, theme } = useStyles(
+      disabled,
+      !!error,
+      !!multiline,
+      growth
+    );
+    // A multiline field grows in proportion; its label sits at the top and
+    // keeps its offsets.
+    const labelOutputRange = multiline
+      ? LABEL_INTERPOLATION_OUTPUT_RANGE
+      : growth.labelOutputRange;
+    const valueTranslateY = multiline
+      ? ANIMATED_VALUE_TRANSLATE_Y_MULTIPLIER
+      : growth.valueTranslateY;
 
     const inputRef = useRef<React.ComponentRef<typeof RNTextInput>>(null);
 
@@ -153,7 +169,7 @@ const TextInput = forwardRef(
             translateY: interpolate(
               animatedValue.value,
               LABEL_INTERPOLATION_RANGE,
-              LABEL_INTERPOLATION_OUTPUT_RANGE
+              labelOutputRange
             ),
           },
         ],
@@ -170,8 +186,7 @@ const TextInput = forwardRef(
         flex: 1,
         transform: [
           {
-            translateY:
-              animatedValue.value * ANIMATED_VALUE_TRANSLATE_Y_MULTIPLIER,
+            translateY: animatedValue.value * valueTranslateY,
           },
         ],
       };
@@ -278,7 +293,12 @@ export default TextInput;
 
 TextInput.displayName = "TextInput";
 
-const useStyles = (disabled: boolean, error: boolean, multiline: boolean) =>
+const useStyles = (
+  disabled: boolean,
+  error: boolean,
+  multiline: boolean,
+  growth: FieldTextGrowth
+) =>
   useThemedStyle(
     useCallback(
       (theme) =>
@@ -329,8 +349,9 @@ const useStyles = (disabled: boolean, error: boolean, multiline: boolean) =>
             borderWidth: theme.borderWidth,
             backgroundColor: theme.colors.backgroundOnPrimary,
             height: multiline
-              ? theme.size.baseSize * FIELD_HEIGHT_MULTIPLIER * 2.5
-              : theme.size.baseSize * FIELD_HEIGHT_MULTIPLIER,
+              ? (theme.size.baseSize * FIELD_HEIGHT_MULTIPLIER + growth.height) *
+                2.5
+              : theme.size.baseSize * FIELD_HEIGHT_MULTIPLIER + growth.height,
             borderRadius: theme.borderRadius,
             minHeight: theme.size.baseSize * 8,
             flexDirection: "row",
@@ -347,7 +368,7 @@ const useStyles = (disabled: boolean, error: boolean, multiline: boolean) =>
             left: theme.size.baseSize * 2,
             top: multiline
               ? theme.size.baseSize * 1
-              : theme.size.baseSize * 2.5,
+              : theme.size.baseSize * 2.5 + growth.labelTop,
             position: "absolute",
             pointerEvents: "none",
           },
@@ -370,6 +391,6 @@ const useStyles = (disabled: boolean, error: boolean, multiline: boolean) =>
             marginBottom: theme.size.baseSize * 2,
           },
         }),
-      [disabled, error, multiline]
+      [disabled, error, multiline, growth]
     )
   );

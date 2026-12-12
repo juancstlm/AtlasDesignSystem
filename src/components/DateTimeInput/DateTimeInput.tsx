@@ -27,13 +27,12 @@ import { Button } from "../Button";
 import { useInputFieldAnimatedBorder } from "../../hooks/useInputFieldAnimatedBorder";
 import { FieldError } from "../FieldError/FieldError";
 import {
-  LABEL_INTERPOLATION_OUTPUT_RANGE,
   LABEL_INTERPOLATION_RANGE,
-  ANIMATED_VALUE_TRANSLATE_Y_MULTIPLIER,
   DEFAULT_TIMING_CONFIG,
 } from "../../constants/animations";
 import { FIELD_HEIGHT_MULTIPLIER } from "../../constants";
 import { useInputFieldFontSizeInterpolationOutputRange } from "../../hooks/useInputFieldFontSizeInterpolationOutputRange";
+import { useFieldTextGrowth } from "../../hooks/useFieldTextGrowth";
 
 export type DateTimeInputProps = {
   label: string;
@@ -76,7 +75,8 @@ const DateTimeInput = ({
   disabled = false,
   onSave,
 }: DateTimeInputProps) => {
-  const { styles, theme } = useStyles(disabled);
+  const growth = useFieldTextGrowth();
+  const { styles, theme } = useStyles(disabled, growth.height);
   const [dateSheetOpen, setDateSheetOpen] = useState(false);
   const [date, setDate] = useState(value);
   const isInitialMount = useRef(true);
@@ -128,7 +128,7 @@ const DateTimeInput = ({
           translateY: interpolate(
             animatedValue.value,
             LABEL_INTERPOLATION_RANGE,
-            LABEL_INTERPOLATION_OUTPUT_RANGE
+            growth.labelOutputRange
           ),
         },
       ],
@@ -145,8 +145,7 @@ const DateTimeInput = ({
       flex: 1,
       transform: [
         {
-          translateY:
-            animatedValue.value * ANIMATED_VALUE_TRANSLATE_Y_MULTIPLIER,
+          translateY: animatedValue.value * growth.valueTranslateY,
         },
       ],
     };
@@ -223,7 +222,7 @@ const DateTimeInput = ({
 
 export default DateTimeInput;
 
-const useStyles = (disabled: boolean) =>
+const useStyles = (disabled: boolean, growthHeight: number) =>
   useThemedStyle(
     useCallback(
       (t) =>
@@ -247,7 +246,7 @@ const useStyles = (disabled: boolean) =>
             alignItems: "center",
             borderColor: t.colors.backgroundOnPrimary,
             borderWidth: t.borderWidth,
-            height: t.size.baseSize * FIELD_HEIGHT_MULTIPLIER,
+            height: t.size.baseSize * FIELD_HEIGHT_MULTIPLIER + growthHeight,
           },
           itemContainerError: {
             borderColor: t.colors.foregroundNegative,
@@ -270,6 +269,6 @@ const useStyles = (disabled: boolean) =>
             paddingHorizontal: t.size.baseSize * 0,
           },
         }),
-      [disabled]
+      [disabled, growthHeight]
     )
   );
