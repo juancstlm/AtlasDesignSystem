@@ -28,11 +28,10 @@ import { useInputFieldAnimatedBorder } from "../../hooks/useInputFieldAnimatedBo
 import { Chevron } from "../Chevron";
 import {
   DEFAULT_TIMING_CONFIG,
-  LABEL_INTERPOLATION_OUTPUT_RANGE,
   LABEL_INTERPOLATION_RANGE,
-  ANIMATED_VALUE_TRANSLATE_Y_MULTIPLIER,
 } from "../../constants/animations";
 import { useInputFieldFontSizeInterpolationOutputRange } from "../../hooks/useInputFieldFontSizeInterpolationOutputRange";
+import { useFieldTextGrowth } from "../../hooks/useFieldTextGrowth";
 import { FIELD_HEIGHT_MULTIPLIER } from "../../constants";
 
 import { Option } from "./types";
@@ -60,7 +59,8 @@ function SelectInput<T>({
   renderOption,
   containerStyle,
 }: SelectInputProps<T>) {
-  const styles = useStyles().styles;
+  const growth = useFieldTextGrowth();
+  const styles = useStyles(growth.height).styles;
 
   const value = useMemo(() => {
     return options.find((v) => v.selected);
@@ -113,7 +113,7 @@ function SelectInput<T>({
           translateY: interpolate(
             animatedValue.value,
             LABEL_INTERPOLATION_RANGE,
-            LABEL_INTERPOLATION_OUTPUT_RANGE,
+            growth.labelOutputRange,
             Extrapolation.CLAMP
           ),
         },
@@ -132,8 +132,7 @@ function SelectInput<T>({
       flex: 1,
       transform: [
         {
-          translateY:
-            animatedValue.value * ANIMATED_VALUE_TRANSLATE_Y_MULTIPLIER,
+          translateY: animatedValue.value * growth.valueTranslateY,
         },
       ],
     };
@@ -182,7 +181,7 @@ function SelectInput<T>({
   );
 }
 
-const useStyles = () =>
+const useStyles = (growthHeight: number) =>
   useThemedStyle(
     useCallback(
       (theme) =>
@@ -200,7 +199,7 @@ const useStyles = () =>
             flexDirection: "row",
             alignItems: "center",
             justifyContent: "space-between",
-            height: theme.size.baseSize * FIELD_HEIGHT_MULTIPLIER,
+            height: theme.size.baseSize * FIELD_HEIGHT_MULTIPLIER + growthHeight,
           },
           itemContainerFocused: {
             borderColor: theme.colors.border,
@@ -225,7 +224,7 @@ const useStyles = () =>
             paddingHorizontal: theme.size.baseSize * 2,
           },
         }),
-      []
+      [growthHeight]
     )
   );
 

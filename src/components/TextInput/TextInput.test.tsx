@@ -6,7 +6,7 @@ import {
   it,
   jest,
 } from "@jest/globals";
-import { TextInput as RNTextInput } from "react-native";
+import { Dimensions, TextInput as RNTextInput } from "react-native";
 import {
   act,
   fireEvent,
@@ -40,12 +40,21 @@ const labelOffset = async () => {
   return readAnimatedStyle(screen.getByText("Reps")).transform[0].translateY;
 };
 
+// React Native's Jest setup reports a font scale of 2, where the label lifts
+// further (see fieldTextGrowth.test.tsx); these tests read the 1× offsets.
+const atDefaultTextSize = () =>
+  Dimensions.set({
+    window: { ...Dimensions.get("window"), fontScale: 1 },
+    screen: { ...Dimensions.get("screen"), fontScale: 1 },
+  });
+
 const setFocused = (focused: boolean) =>
   jest.spyOn(RNTextInput.prototype, "isFocused").mockReturnValue(focused);
 
 describe("TextInput label", () => {
   beforeEach(() => {
     jest.useFakeTimers();
+    atDefaultTextSize();
   });
 
   afterEach(() => {
