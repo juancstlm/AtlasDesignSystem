@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.5.0] - 2026-12-13
+
+### Added
+
+- `TextInput` takes an `onFieldFocus` callback, called when the field gets the focus. Passing `onFocus` still works, but it replaces the field's own focus handler, so the field never draws its focus border. With `onFieldFocus` you get the callback and the border.
+
 ## [3.4.1] - 2026-12-12
 
 ### Fixed

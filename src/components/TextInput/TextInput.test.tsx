@@ -116,7 +116,11 @@ describe("TextInput focus border", () => {
     return readBorder(screen.getByText("Reps").parent?.parent).borderColor;
   };
 
-  const focusable = (props: { focusBorderColor?: string; error?: string }) => (
+  const focusable = (props: {
+    focusBorderColor?: string;
+    error?: string;
+    onFieldFocus?: () => void;
+  }) => (
     <TextInput
       label="Reps"
       testId="reps"
@@ -148,5 +152,41 @@ describe("TextInput focus border", () => {
     const focused = await borderAfter("focus");
     expect(focused).not.toBe(CUSTOM);
     expect(focused).toMatch(/, 1\)$/);
+  });
+});
+
+describe("TextInput onFieldFocus", () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  const readBorder = getAnimatedStyle as unknown as (component: unknown) => {
+    borderColor: string;
+  };
+
+  it("is called on focus and keeps the focus border", async () => {
+    const onFieldFocus = jest.fn();
+    await render(
+      <TextInput
+        label="Reps"
+        testId="reps"
+        value="8"
+        onChangeText={() => {}}
+        focusBorderColor="#2d73c8"
+        onFieldFocus={onFieldFocus}
+      />
+    );
+    await fireEvent(screen.getByTestId("reps"), "focus");
+    await act(async () => {
+      jest.advanceTimersByTime(500);
+    });
+    expect(onFieldFocus).toHaveBeenCalledTimes(1);
+    expect(readBorder(screen.getByText("Reps").parent?.parent).borderColor).toBe(
+      "rgba(45, 115, 200, 1)"
+    );
   });
 });
