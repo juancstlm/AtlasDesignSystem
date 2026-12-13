@@ -79,6 +79,12 @@ export type TextInputProps = {
   keyboardType?: KeyboardTypeOptions;
   onBlur?: (text: string) => void;
   /**
+   * Called when the field takes the focus. Use it rather than `onFocus`: an
+   * `onFocus` prop replaces the field's own handler, so the focus border never
+   * shows.
+   */
+  onFieldFocus?: () => void;
+  /**
    * The border's colour while the field has the focus, in place of the theme's
    * `border`. An error's border still wins.
    */
@@ -101,6 +107,7 @@ const TextInput = forwardRef(
       value,
       label,
       onBlur,
+      onFieldFocus,
       focusBorderColor,
       containerStyle,
       disabled = false,
@@ -239,6 +246,7 @@ const TextInput = forwardRef(
           ? styles.itemContainerError.borderColor
           : focusedBorderColor
       );
+      onFieldFocus?.();
     };
 
     return (
