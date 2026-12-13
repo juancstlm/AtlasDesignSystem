@@ -163,7 +163,7 @@ function SelectInput<T>({
         </Animated.View>
       </TouchableOpacity>
       {!!caption && <MenuItemDescription description={caption} />}
-      <Sheet open={sheetOpen} setOpen={setSheetOpen} header={label}>
+      <Sheet open={sheetOpen} setOpen={setSheetOpen} title={label}>
         {options.map((option, i) =>
           renderOption ? (
             renderOption(option, handleOptionPress)

@@ -1,28 +1,15 @@
-import React, {
-  Dispatch,
-  SetStateAction,
-  useCallback,
-  useEffect,
-  useState,
-} from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  Modal,
-  Pressable,
+  Keyboard,
+  Platform,
   ScrollView,
   StyleProp,
   StyleSheet,
   View,
   ViewStyle,
+  useWindowDimensions,
 } from "react-native";
-import Animated, {
-  Easing,
-  SlideInDown,
-  SlideOutDown,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from "react-native-reanimated";
-import { scheduleOnRN } from "react-native-worklets";
+import { FormSheet } from "react-native-screens/experimental";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useThemedStyle } from "../../hooks/useThemedStyle";
@@ -31,207 +18,239 @@ import SheetHeader from "./components/SheetHeader";
 
 export type SheetProps = {
   open: boolean;
-  setOpen: Dispatch<SetStateAction<boolean>>;
-  children?: React.ReactNode;
-  containerStyle?: StyleProp<ViewStyle>;
-  defaultMargins?: boolean;
-  header?: string;
+  /** Called with false after a swipe, a backdrop tap or Android back. */
+  setOpen: (open: boolean) => void;
+  /** Centred h2 title at the top of the sheet. */
+  title?: string;
+  /** Low-contrast line under the title. */
+  subtitle?: string;
+  /** Replaces the title block. */
   headerComponent?: React.ReactNode;
-  transparent?: boolean;
-  disableScroll?: boolean;
+  /** Pinned under the content; stays visible when the content scrolls. */
   footer?: React.ReactNode;
-  footerPadding?: number;
+  children?: React.ReactNode;
+  /** Render the children in a plain View instead of a ScrollView. */
+  disableScroll?: boolean;
+  /** Pad the content box by baseSize × 5 (default true). */
+  defaultMargins?: boolean;
+  /** Native resting heights: fractions of the screen, or "fitToContents" (default). */
+  detents?: "fitToContents" | number[];
+  /** The content box inside the native sheet. */
+  containerStyle?: StyleProp<ViewStyle>;
+  testID?: string;
 };
 
-const BACKGROUND_OPACITY = 0.6;
+/** iOS 26 draws the floating Liquid Glass sheet when no background is set. */
+const LIQUID_GLASS_IOS_VERSION = 26;
 
+/**
+ * Not styling: a system measurement. With fitToContents the native sheet never
+ * tells JS how tall it may get, and on iOS its large detent stops this far
+ * under the top safe-area inset (measured on iOS 27 in spike 001).
+ */
+const IOS_LARGE_DETENT_TOP_GAP = 10;
+
+const isLiquidGlass = () =>
+  Platform.OS === "ios" &&
+  parseInt(String(Platform.Version), 10) >= LIQUID_GLASS_IOS_VERSION;
+
+/**
+ * Android's sheet ignores the IME (the dialog is edge to edge, so adjustResize
+ * never applies) and the keyboard covers it. Track the keyboard height so the
+ * content can be padded by it, which grows the fitToContents detent and lifts
+ * the sheet onto the keyboard. Listens only while `active` (content mounted),
+ * so closed sheets don't re-render on every keyboard change.
+ */
+const useAndroidKeyboardHeight = (active: boolean) => {
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  useEffect(() => {
+    if (Platform.OS !== "android" || !active) {
+      return;
+    }
+    // The keyboard may already be up when the sheet opens.
+    setKeyboardHeight(
+      Keyboard.isVisible() ? (Keyboard.metrics()?.height ?? 0) : 0
+    );
+    const show = Keyboard.addListener("keyboardDidShow", (e) =>
+      setKeyboardHeight(e.endCoordinates.height)
+    );
+    const hide = Keyboard.addListener("keyboardDidHide", () =>
+      setKeyboardHeight(0)
+    );
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, [active]);
+  return keyboardHeight;
+};
+
+const numberOr = (fallback: number, ...values: unknown[]) => {
+  const value = values.find((v) => v !== undefined);
+  return typeof value === "number" ? value : fallback;
+};
+
+/**
+ * A native form sheet (react-native-screens FormSheet): on iOS 26+ the system
+ * Liquid Glass sheet, on iOS 18–25 the docked system sheet and on Android the
+ * Material bottom sheet, both painted `backgroundPrimary`.
+ */
 const Sheet = ({
   open,
   setOpen,
-  children,
-  containerStyle,
-  defaultMargins = true,
-  header,
+  title,
+  subtitle,
   headerComponent,
-  transparent = false,
-  disableScroll = false,
   footer,
-  footerPadding = 0,
+  children,
+  disableScroll = false,
+  defaultMargins = true,
+  detents = "fitToContents",
+  containerStyle,
+  testID,
 }: SheetProps) => {
-  const [footerHeight, setFooterHeight] = useState(footerPadding);
-  const styles = useStyles(
-    defaultMargins,
-    footerPadding ? footerPadding : footerHeight
-  ).styles;
-  const [visible, setVisible] = useState(open);
+  const { styles, theme } = useStyles();
+  const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
+  const fitToContents = detents === "fitToContents";
 
-  const opacity = useSharedValue(0);
-
+  // Workaround 1: mount the content only while the sheet is presented. Content
+  // mounted together with the FormSheet makes iOS fitToContents open at the
+  // large detent (its first layout reaches native before the host is wired).
+  // After a close the content stays until the sheet has finished leaving, so
+  // it doesn't vanish mid-animation; a reopen before then keeps it.
+  const [mounted, setMounted] = useState(open);
+  const openRef = useRef(open);
   useEffect(() => {
-    if (!open) {
-      setVisible(false);
-      return;
+    openRef.current = open;
+    if (open) {
+      setMounted(true);
     }
-
-    setVisible(true);
   }, [open]);
+  const showContent = open || mounted;
 
-  useEffect(() => {
-    if (!visible) {
-      opacity.value = withTiming(
-        0,
-        {
-          duration: 200,
-          easing: Easing.bezier(0.5, 0, 0, 0.75),
-        },
-        (finished) => {
-          // An open that cuts this fade short ends it unfinished: only a fade that ran to its end closes.
-          if (finished) {
-            scheduleOnRN(setOpen, false);
-          }
-        }
-      );
-      return;
+  const onDidDisappear = useCallback(() => {
+    if (!openRef.current) {
+      setMounted(false);
     }
-    opacity.value = withTiming(BACKGROUND_OPACITY, {
-      duration: 250,
-      easing: Easing.bezier(0.5, 0, 0, 0.75),
-    });
-  }, [visible]);
+  }, []);
+  const onNativeDismiss = useCallback(() => setOpen(false), [setOpen]);
 
-  const animatedModalBackgroundStyles = useAnimatedStyle(() => ({
-    opacity: opacity.value,
-  }));
+  // Workaround 3: Android keyboard padding (see useAndroidKeyboardHeight).
+  const keyboardHeight = useAndroidKeyboardHeight(showContent);
 
-  const content = (
-    <>
-      {!transparent && (
-        <Pressable
-          style={styles.modalPressable}
-          onPress={() => {
-            setVisible(false);
-          }}
+  const nativeContainerStyle = useMemo(
+    () =>
+      isLiquidGlass()
+        ? undefined
+        : { backgroundColor: theme.colors.backgroundPrimary },
+    [theme]
+  );
+
+  const boxSizing = useMemo<ViewStyle>(() => {
+    if (!fitToContents) {
+      return { flex: 1 };
+    }
+    // Workaround 2: fitToContents never reports the sheet's max height, so cap
+    // the content from the window: iOS stops under the top inset plus a gap,
+    // Android can reach the status bar. The ScrollView shrinks inside the cap,
+    // which keeps the title and footer on screen.
+    return {
+      maxHeight:
+        Platform.OS === "ios"
+          ? windowHeight - insets.top - IOS_LARGE_DETENT_TOP_GAP
+          : windowHeight - insets.top,
+    };
+  }, [fitToContents, windowHeight, insets.top]);
+
+  const androidBottom = useMemo<ViewStyle | undefined>(() => {
+    if (Platform.OS !== "android") {
+      return undefined;
+    }
+    const own = StyleSheet.flatten(containerStyle) ?? {};
+    const padding = numberOr(
+      defaultMargins ? theme.size.baseSize * 5 : 0,
+      own.paddingBottom,
+      own.paddingVertical,
+      own.padding
+    );
+    // The docked sheet runs under the nav bar; with the keyboard up the
+    // keyboard height replaces that inset.
+    return {
+      paddingBottom:
+        padding + (keyboardHeight > 0 ? keyboardHeight : insets.bottom),
+    };
+  }, [
+    containerStyle,
+    defaultMargins,
+    theme,
+    keyboardHeight,
+    insets.bottom,
+  ]);
+
+  const bodyStyle = fitToContents ? styles.bodyFit : styles.bodyFill;
+
+  return (
+    <FormSheet
+      isOpen={open}
+      detents={detents}
+      onNativeDismiss={onNativeDismiss}
+      onDidDisappear={onDidDisappear}
+      nativeContainerStyle={nativeContainerStyle}
+      // iOS corners stay the system's (concentric on 26+).
+      preferredCornerRadius={
+        Platform.OS === "android" ? theme.borderRadius * 3 : undefined
+      }
+    >
+      {showContent && (
+        <View
+          testID={testID}
+          style={[
+            defaultMargins ? styles.box : styles.boxNoMargins,
+            boxSizing,
+            containerStyle,
+            androidBottom,
+          ]}
         >
-          <Animated.View
-            style={[styles.modalBackground, animatedModalBackgroundStyles]}
-          />
-        </Pressable>
-      )}
-      {visible && (
-        <Animated.View
-          entering={SlideInDown}
-          exiting={SlideOutDown}
-          style={[styles.sheet, containerStyle]}
-        >
-          <SheetHeader title={header}>{headerComponent}</SheetHeader>
-          {!disableScroll && (
+          <SheetHeader title={title} subtitle={subtitle}>
+            {headerComponent}
+          </SheetHeader>
+          {disableScroll ? (
+            <View style={bodyStyle}>{children}</View>
+          ) : (
             <ScrollView
-              scrollEnabled={!disableScroll}
-              contentContainerStyle={[
-                styles.contentContainer,
-                !!footer && styles.containerWithFooter,
-              ]}
+              style={bodyStyle}
+              bounces={false}
+              // Workaround 4: the first tap on a control while the keyboard is
+              // up must reach the control, not just dismiss the keyboard.
+              keyboardShouldPersistTaps="handled"
             >
               {children}
             </ScrollView>
           )}
-          {disableScroll && (
-            <View
-              style={[
-                styles.contentContainer,
-                !!footer && styles.containerWithFooter,
-              ]}
-            >
-              {children}
-            </View>
-          )}
-          {!!footer && (
-            <View
-              onLayout={(e) => {
-                if (footerPadding === 0) {
-                  setFooterHeight(e.nativeEvent.layout.height);
-                }
-              }}
-              style={styles.footer}
-            >
-              {footer}
-            </View>
-          )}
-        </Animated.View>
+          {!!footer && <View style={styles.footer}>{footer}</View>}
+        </View>
       )}
-    </>
-  );
-
-  // // Don't render anything if it's not visible
-  if (!visible && !open) {
-    return null;
-  }
-
-  return (
-    <Modal transparent visible onRequestClose={() => setVisible(false)}>
-      <View style={styles.wrapper}>{content}</View>
-    </Modal>
+    </FormSheet>
   );
 };
 
 export default Sheet;
 
-const useStyles = (defaultMargins: boolean, footerHeight: number) => {
-  const { bottom: bottomInset } = useSafeAreaInsets();
-  return useThemedStyle(
+const useStyles = () =>
+  useThemedStyle(
     useCallback(
       (theme) =>
         StyleSheet.create({
-          wrapper: {
-            flex: 1,
-            justifyContent: "flex-end",
-          },
-          modalPressable: {
-            position: "absolute",
-            top: 0,
-            bottom: 0,
-            right: 0,
-            left: 0,
-          },
-          modalBackground: {
-            backgroundColor: "#000000",
-            position: "absolute",
-            top: 0,
-            bottom: 0,
-            right: 0,
-            left: 0,
-          },
-          sheet: {
-            alignSelf: "center",
-            display: "flex",
-            width: "100%",
-            maxWidth: 600,
-            maxHeight: "80%",
-            backgroundColor: theme.colors.backgroundPrimary,
-          },
-          contentContainer: {
-            padding: defaultMargins ? theme.size.baseSize * 4 : 0,
-            paddingBottom: defaultMargins
-              ? theme.size.baseSize * 4 + bottomInset
-              : bottomInset,
-          },
-          containerWithFooter: {
-            paddingBottom: defaultMargins
-              ? theme.size.baseSize * 4 + footerHeight
-              : footerHeight,
-          },
-          footer: {
-            position: "absolute",
-            bottom: 0,
-            left: 0,
-            right: 0,
-            paddingHorizontal: defaultMargins ? theme.size.baseSize * 4 : 0,
-            paddingBottom: defaultMargins
-              ? theme.size.baseSize * 2 + bottomInset
-              : bottomInset,
-          },
+          box: { padding: theme.size.baseSize * 5 },
+          boxNoMargins: { padding: 0 },
+          // Shrinks (and scrolls) when header + content + footer exceed the
+          // cap, so the footer stays pinned.
+          bodyFit: { flexGrow: 0, flexShrink: 1 },
+          // A fixed detent: fill it, footer at the bottom.
+          bodyFill: { flex: 1 },
+          footer: { paddingTop: theme.size.baseSize * 5 },
         }),
-      [bottomInset, footerHeight, defaultMargins]
+      []
     )
   );
-};
