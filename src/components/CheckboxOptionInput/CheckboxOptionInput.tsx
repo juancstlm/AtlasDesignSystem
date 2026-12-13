@@ -92,7 +92,7 @@ function CheckboxOptionInput<T>({
         {!!caption && <MenuItemDescription description={caption} />}
       </View>
       <Sheet
-        header={label}
+        title={label}
         open={sheetOpen}
         setOpen={setSheetOpen}
         footer={<Button text="Save" onPress={handleSave} />}

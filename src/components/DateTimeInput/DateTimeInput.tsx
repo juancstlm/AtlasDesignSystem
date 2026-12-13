@@ -185,10 +185,9 @@ const DateTimeInput = ({
       </View>
       <Sheet
         disableScroll
-        header={label}
+        title={label}
         open={dateSheetOpen}
         setOpen={setDateSheetOpen}
-        footerPadding={70}
         footer={
           <Button
             text="Save"
