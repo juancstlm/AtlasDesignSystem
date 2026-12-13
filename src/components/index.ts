@@ -17,6 +17,7 @@ export * from "./Chevron";
 export * from "./CheckboxOptionInput";
 export * from "./CheckboxOptionItem";
 export * from "./BottomSheet";
+export * from "./PillButton";
 
 // Forms
 export * from "./Forms";
