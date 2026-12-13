@@ -18,6 +18,7 @@ export * from "./CheckboxOptionInput";
 export * from "./CheckboxOptionItem";
 export * from "./BottomSheet";
 export * from "./PillButton";
+export * from "./OptionCard";
 
 // Forms
 export * from "./Forms";
