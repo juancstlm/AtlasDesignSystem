@@ -6,6 +6,12 @@ Spikes (unmerged, evidence only): `spike/sheet-glass` f6dab23 (shared content), 
 
 Rev. 1 (2026-12-13): written from grill round 1. Task 0 (approve the final mock) is the stop before code.
 Rev. 2 (2026-12-13): owner approved `final-mock.html` with no changes. Task 0 closed; executing from Task 1.
+Rev. 3 (2026-12-13): wave 1 merged (Sheet 55d15a4, parts 9db1f20) + 90fffa9 (Jest mock renders children like the real FormSheet; Checkbox/DateTime Save on PillButton); 137 tests. iOS 18 runtime: Xcode 27.1 offers no iOS 18.x download (18.6/18.5/18.4 refused, arm64 and universal), so the iOS 18–25 path is covered by unit tests (container props per iOS version) and a forced-path capture on iOS 27; a real iOS 18 check needs the owner's runtime .dmg or device. Example app + captures delegated to branch `feat/sheet-v4-example`.
+
+### Humanizer log (CHANGELOG 4.0.0-beta.0 + README Sheet section)
+- Opening fragment "A beta." → "This is a beta." (dramatic fragment).
+- "the range is kept narrow on purpose" → "Atlas pins a narrow range" (passive, hidden actor).
+- Checked: no em dashes added, no inline bold-header lists, no vendor-free requirement applies (a dependency name is install information), every list item names its subject instead of ending on "it".
 
 ## Decisions
 
