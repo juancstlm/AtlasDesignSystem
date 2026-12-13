@@ -17,36 +17,9 @@ import { Text } from "../Text";
 
 import Sheet, { SheetProps } from "./Sheet";
 
-// The shared mock (jest/formSheetMock.js) renders its children only while
-// `isOpen`. The real FormSheet always renders them (the native controller
-// decides what is on screen), so here the stand-in keeps the shared mock's
-// contract (testID, props on the View, "nativeDismiss") but always renders
-// its children: that way the lazy mount and the unmount after the dismiss
-// animation are the Sheet's own doing, as they are on a device.
-jest.mock("react-native-screens/experimental", () => {
-  const mockReact = jest.requireActual<typeof import("react")>("react");
-  const { View: MockView } =
-    jest.requireActual<typeof import("react-native")>("react-native");
-  return {
-    FormSheet: ({
-      children,
-      onNativeDismiss,
-      ...rest
-    }: {
-      children?: React.ReactNode;
-      onNativeDismiss?: (e: { nativeEvent: object }) => void;
-    }) =>
-      mockReact.createElement(
-        MockView as unknown as React.ComponentType<Record<string, unknown>>,
-        {
-          testID: "form-sheet-mock",
-          onNativeDismiss: () => onNativeDismiss?.({ nativeEvent: {} }),
-          ...rest,
-        },
-        children
-      ),
-  };
-});
+// FormSheet is the shared stand-in (jest/formSheetMock.js): like the real one
+// it always renders its children, so the lazy mount and the unmount after the
+// dismiss animation are the Sheet's own doing, as they are on a device.
 
 type HostNode = {
   type: unknown;

@@ -23,7 +23,7 @@ import { Sheet } from "../Sheet";
 import { Text } from "../Text";
 import { MenuItemDescription } from "../MenuItemDescription";
 import { useThemedStyle } from "../../hooks";
-import { Button } from "../Button";
+import { PillButton } from "../PillButton";
 import { useInputFieldAnimatedBorder } from "../../hooks/useInputFieldAnimatedBorder";
 import { FieldError } from "../FieldError/FieldError";
 import {
@@ -189,7 +189,7 @@ const DateTimeInput = ({
         open={dateSheetOpen}
         setOpen={setDateSheetOpen}
         footer={
-          <Button
+          <PillButton
             text="Save"
             onPress={() => {
               onSave?.(date);
