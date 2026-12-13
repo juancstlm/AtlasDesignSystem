@@ -1,0 +1,107 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  :root{--fg:var(--foreground,#e8e8e8);--mut:var(--muted-foreground,#9a9a9a);--bd:var(--border,#3a3a3a);--ac:var(--accent,#d9a520);--cd:var(--card,#1c1c1c)}
+  body{color:var(--fg);font:14px/1.45 -apple-system,system-ui,sans-serif}
+  h3{margin:14px 0 4px;font-size:15px}
+  .note{color:var(--mut);font-size:12.5px;margin:2px 0 8px;max-width:920px}
+  .q{border:1px solid var(--bd);border-radius:10px;padding:10px 12px;margin:10px 0}
+  .qt{font-weight:600;margin-bottom:6px}
+  .opts{display:flex;gap:10px;flex-wrap:wrap}
+  label.o{flex:1 1 260px;border:1px solid var(--bd);border-radius:8px;padding:8px;cursor:pointer;display:flex;flex-direction:column;gap:6px;font-size:12.5px}
+  label.o:has(input:checked){border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+  label.o b{font-size:13px}
+  .rec{color:var(--ac);font-size:11px;font-weight:600}
+  .cost{color:var(--mut)}
+  input[type=radio]{margin:0 6px 0 0}
+  /* mini renders */
+  .stage{background:#0d0d0d;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px}
+  .stage.light{background:#f1f1f1}
+  .row{display:flex;gap:8px;align-items:center}
+  .btn{flex:1;height:34px;border-radius:17px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+  .btn.save{background:#fff;color:#000}
+  .btn.plain{color:#bbb}
+  .btn.quiet{background:rgba(255,255,255,.07);color:#bbb}
+  .btn.today{border-radius:10px;background:#69EEE0;color:#212122}
+  .btn.today2{border-radius:10px;background:#8a8a8a;color:#212122}
+  .sm{flex:0 0 auto;height:28px;padding:0 14px;border-radius:14px;font-size:11px}
+  .card{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);border-radius:18px;padding:9px 12px;display:flex;align-items:center;justify-content:space-between;color:#bdbdbd;font-size:12px}
+  .card.sel{border-color:#d9a520;color:#fff}
+  .card small{display:block;color:#8a8a8a;font-size:10.5px}
+  .rad{width:13px;height:13px;border-radius:50%;border:1.5px solid #777;flex:0 0 auto}
+  .sel .rad{border-color:#d9a520;background:radial-gradient(#f2c230 45%,transparent 52%)}
+  .old{color:#ccc;font-size:12px;display:flex;gap:8px;align-items:center;padding:4px 2px}
+  .old .rad{border-color:#898989}
+  .tag{font-size:10.5px;color:#888}
+  .sheet{border-radius:22px;padding:12px;background:linear-gradient(160deg,#474749,#262628);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+  .sheet.dock{border-radius:16px 16px 0 0;background:#212122;box-shadow:none}
+  .sheet.js{border-radius:0;background:#121212;box-shadow:none}
+  .t{color:#fff;font-weight:700;font-size:12.5px;text-align:center;margin-bottom:8px}
+  .send{margin-top:12px;display:flex;gap:8px;align-items:center}
+  textarea{flex:1;min-height:34px;font:inherit;font-size:12.5px;color:var(--fg);background:var(--cd);border:1px solid var(--bd);border-radius:8px;padding:6px}
+  button{font:inherit;font-size:13px;color:#000;background:var(--ac);border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600}
+</style></head><body>
+<h3>Atlas Sheet on the native FormSheet: round 1</h3>
+<p class="note">Already decided: iOS uses 001, the native FormSheet. Android uses A, the native Material sheet with the Atlas theme colour passed in. The option rows and the footer become new Atlas components. Things I've settled myself: the tap glow is accepted and documented. The glass follows the app's light or dark mode, which OneRM already sets from its theme in <code>app/_layout.tsx</code>, so Atlas leaves that to the app and the README says so. The four spike workarounds live inside the component. ezBudget stays on Atlas 2.x and isn't affected.</p>
+
+<div class="q"><div class="qt">1. How it ships</div><div class="opts">
+<label class="o"><span><input type="radio" name="q1" value="A" checked><b>A. Rebuild <code>Sheet</code> as v4.0.0</b> <span class="rec">recommended</span></span>
+<span>One sheet. <code>SelectInput</code>, <code>RadioOptionInput</code>, <code>CheckboxOptionInput</code> and <code>DateTimeInput</code> get the new sheet for free. <code>BottomSheet</code> stays as it is.</span>
+<span class="cost">Cost: a major release. <code>react-native-screens</code> becomes a required peer dependency, pinned to ~4.30. All six of OneRM's sheets change look in one bump, and <code>header</code>, <code>transparent</code> and <code>footerPadding</code> go away or change.</span></label>
+<label class="o"><span><input type="radio" name="q1" value="B"><b>B. A new <code>FormSheet</code> component beside <code>Sheet</code> (v3.6.0)</b></span>
+<span>Each screen moves over when it's ready, and <code>Sheet</code> is deprecated later.</span>
+<span class="cost">Cost: two sheets until the move is finished. The built-in inputs keep the old sheet unless each gets a prop, and the peer dependency is optional, so it's loaded behind a guard.</span></label>
+</div></div>
+
+<div class="q"><div class="qt">2. iOS 16.4–25 (OneRM still supports 16.4)</div><div class="opts">
+<label class="o"><span><input type="radio" name="q2" value="A" checked><b>A. Same native sheet, opaque theme background</b> <span class="rec">recommended</span></span>
+<div class="stage"><div class="sheet dock"><div class="t">What's your stress level?</div><div class="card sel"><span>Low</span><span class="rad"></span></div></div><span class="tag">iOS 16–18: the docked system sheet, with the drag and keyboard behaviour iOS gives it</span></div>
+<span class="cost">Cost: I have to install an iOS 18 simulator runtime (about 8 GB) to check it.</span></label>
+<label class="o"><span><input type="radio" name="q2" value="B"><b>B. Today's JS sheet below iOS 26</b></span>
+<div class="stage"><div class="sheet js"><div class="t">What's your stress level?</div><div class="card sel"><span>Low</span><span class="rad"></span></div></div><span class="tag">edge to edge, as today</span></div>
+<span class="cost">Cost: two code paths to keep up, and the keyboard covers the sheet there, as it does today.</span></label>
+</div></div>
+
+<div class="q"><div class="qt">3. Footer buttons. I read "small button?" as: the new component could be just a button</div><div class="opts">
+<label class="o"><span><input type="radio" name="q3" value="A" checked><b>A. A new <code>PillButton</code> only</b> <span class="rec">recommended</span></span>
+<div class="stage"><div class="row"><div class="btn plain">Cancel</div><div class="btn save">Save</div></div><div class="row"><div class="btn quiet">Cancel</div><div class="btn save">Save</div></div><div class="row"><div class="btn save sm">Small</div><div class="btn quiet sm">Small</div></div><span class="tag">appearance: filled · quiet · plain; size: regular · small. A screen puts two of them in the sheet's <code>footer</code>.</span></div>
+<span class="cost">Each screen lays out its own row, about three lines of code.</span></label>
+<label class="o"><span><input type="radio" name="q3" value="B"><b>B. A pill shape added to today's <code>Button</code></b></span>
+<div class="stage"><div class="row"><div class="btn today2">Cancel</div><div class="btn today">Save</div></div><span class="tag">today's Button (radius 10, primary colour) with <code>shape="pill"</code> and a new <code>plain</code> appearance</span></div>
+<span class="cost">No new component, but Button's props grow and the white Save needs a new appearance anyway.</span></label>
+<label class="o"><span><input type="radio" name="q3" value="C"><b>C. <code>PillButton</code> plus a <code>SheetActions</code> row</b></span>
+<div class="stage"><div class="row"><div class="btn plain">Cancel</div><div class="btn save">Save</div></div><span class="tag"><code>&lt;SheetActions onCancel onSave saveDisabled /&gt;</code></span></div>
+<span class="cost">Two new components. The labels become props, and OneRM translates them with ttag.</span></label>
+</div></div>
+
+<div class="q"><div class="qt">4. Option rows: the new <code>OptionCard</code> / <code>OptionCardGroup</code> (radio or checkbox, optional description)</div><div class="opts">
+<label class="o"><span><input type="radio" name="q4" value="A" checked><b>A. New components; the built-in inputs keep their rows</b> <span class="rec">recommended</span></span>
+<div class="stage"><div class="card sel"><span>Advanced<small>Training over 3 years consistently</small></span><span class="rad"></span></div><div class="old"><span class="rad"></span>RadioOptionInput rows stay like this, inside the new sheet</div></div>
+<span class="cost">RadioOptionInput still selects and closes on a single tap. A screen that wants cards uses OptionCardGroup in its own Sheet.</span></label>
+<label class="o"><span><input type="radio" name="q4" value="B"><b>B. The built-in inputs switch to cards too</b></span>
+<div class="stage"><div class="card"><span>Moderate</span><span class="rad"></span></div><div class="card sel"><span>High</span><span class="rad"></span></div><span class="tag">RadioOptionInput / CheckboxOptionInput / SelectInput render OptionCards</span></div>
+<span class="cost">Every picker in OneRM changes look. Tapping still selects and closes; there's no Save step.</span></label>
+<label class="o"><span><input type="radio" name="q4" value="C"><b>C. Cards plus a Cancel/Save step in the built-in inputs</b></span>
+<span>As in your screenshots: you pick, then press Save.</span>
+<span class="cost">Changes behaviour everywhere: one extra tap per pick, and OneRM's Maestro flows that pick options have to change.</span></label>
+</div></div>
+
+<div class="q"><div class="qt">5. OneRM in this round</div><div class="opts">
+<label class="o"><span><input type="radio" name="q5" value="A" checked><b>A. The library release first; OneRM moves in a separate change</b> <span class="rec">recommended</span></span>
+<span>Atlas is built, tested in the example app on iOS 27, iOS 18 and Android, merged and tagged without a push. Then a OneRM worktree takes the bump, removes the atlas patch and runs flows 01–14 for the sheets it touches.</span>
+<span class="cost">Two merges, but each is checked on its own.</span></label>
+<label class="o"><span><input type="radio" name="q5" value="B"><b>B. Library only for now</b></span>
+<span>OneRM stays on 3.x until you've tried the example app on your phone.</span>
+<span class="cost">Nothing reaches OneRM yet.</span></label>
+</div></div>
+
+<div class="send"><textarea id="extra" placeholder="Anything else (optional)"></textarea><button id="go">Send picks</button></div>
+<script>
+document.getElementById('go').onclick=()=>{
+  const p=[1,2,3,4,5].map(i=>`${i}=${document.querySelector(`input[name=q${i}]:checked`).value}`).join(', ');
+  const x=document.getElementById('extra').value.trim();
+  const t=`Sheet grill round 1 picks: ${p}`+(x?`. Note: ${x}`:'');
+  if(window.hermes&&window.hermes.send) window.hermes.send(t);
+};
+</script>
+</body></html>
