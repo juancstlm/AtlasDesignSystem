@@ -169,6 +169,72 @@ function NotesSheet({ open, setOpen, notes, onSave }: {
 
 The guard works on iOS only. On Android, `react-native-screens` does not support it yet: the back button, a tap on the dimmed area and a swipe down still close the sheet and call `setOpen(false)`, and `onDismissPrevented` is never called. If edits must survive on Android, save the draft when `setOpen(false)` arrives.
 
+## PlainTextInput
+
+`PlainTextInput` is a text field with no border, no background and no visible label, in a slightly larger font (the theme's `h3`). It suits a sheet whose only control is text, such as a rename sheet or a notes sheet, where the sheet's title already says what the field is for.
+
+```tsx
+import { useState } from "react";
+import { View } from "react-native";
+import { PillButton, PlainTextInput, Sheet } from "atlas-design-system";
+
+function RenameSheet({ open, setOpen, name, takenNames, onRename }: {
+  open: boolean;
+  setOpen: (open: boolean) => void;
+  name: string;
+  takenNames: string[];
+  onRename: (name: string) => void;
+}) {
+  const [draft, setDraft] = useState(name);
+  const trimmed = draft.trim();
+  const taken = trimmed !== name && takenNames.includes(trimmed);
+
+  return (
+    <Sheet
+      open={open}
+      setOpen={setOpen}
+      title="Rename workout"
+      footer={
+        <View style={{ flexDirection: "row" }}>
+          <PillButton appearance="plain" text="Cancel" onPress={() => setOpen(false)} containerStyle={{ flex: 1 }} />
+          <PillButton
+            text="Save"
+            disabled={!trimmed || taken}
+            onPress={() => { onRename(trimmed); setOpen(false); }}
+            containerStyle={{ flex: 1 }}
+          />
+        </View>
+      }
+    >
+      <PlainTextInput
+        value={draft}
+        onChangeText={setDraft}
+        accessibilityLabel="Workout name"
+        placeholder={name}
+        error={taken ? "You already have a workout with this name." : undefined}
+        autoFocus
+        selectTextOnFocus
+        maxLength={40}
+        returnKeyType="done"
+      />
+    </Sheet>
+  );
+}
+```
+
+The props:
+
+- `value` (`string`) and `onChangeText` (`(text: string) => void`): the field is controlled.
+- `accessibilityLabel` (`string`, required): the field has no visible label, so screen readers need this one.
+- `placeholder` (`string`): shown in the theme's `foregroundLowContrast` while `value` is empty. Passing the previous name lets the user see what the field held after clearing it.
+- `error` (`string`): a message under the text in the same colour and size as the other fields' errors. The typed text keeps its normal colour. Screen readers hear the message as the field's hint, before any `accessibilityHint` you pass.
+- `align` (`"center"` or `"left"`, default `"center"`): aligns the text and the error message. Use `"left"` for notes.
+- `multiline` (`boolean`, default `false`): a multiline field starts at the same height as a single line and grows with its text.
+- `testID` (`string`): set on the inner `TextInput`. The error message gets `` `${testID}-error` ``.
+- `containerStyle`: the style of the view that holds the field and its error message.
+
+Every other React Native `TextInput` prop (`maxLength`, `autoFocus`, `selectTextOnFocus`, `returnKeyType`, `keyboardType`, `onSubmitEditing`, `onBlur` and so on) goes to the inner `TextInput`. The field sets `style`, `placeholderTextColor`, `selectionColor` and `cursorColor` from the theme itself, so it doesn't accept them; `textAlign` comes from `align`. The field has no side padding, because the sheet's own padding frames it.
+
 ## Running the example app
 The example app is provided as a way to test and develop the design system. It also serves as a gallery showcasing all the components and features.
 
