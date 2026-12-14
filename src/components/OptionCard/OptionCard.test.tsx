@@ -51,10 +51,10 @@ const labelStyle = () =>
   StyleSheet.flatten(screen.getByText("Moderate").props.style) as TextStyle;
 
 describe("OptionCard look", () => {
-  it("unselected: backgroundOnPrimary border, low-contrast label and ring, no fill", async () => {
+  it("unselected: grey `border` token border, low-contrast label and ring, no fill", async () => {
     await renderCard();
     const card = flat("card");
-    expect(card.borderColor).toBe(c.backgroundOnPrimary);
+    expect(card.borderColor).toBe(c.border);
     expect(card.backgroundColor).toBeUndefined();
     expect(labelStyle().color).toBe(c.foregroundLowContrast);
     expect(flat("card-indicator").borderColor).toBe(c.foregroundLowContrast);
