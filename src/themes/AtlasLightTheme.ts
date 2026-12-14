@@ -71,6 +71,7 @@ export const ATLAS_LIGHT: AtlasTheme = {
     borderSecondary: "#00000000",
     backgroundPrimary: "#f1f1f1",
     backgroundOnPrimary: "#e4e4e4",
+    backgroundControl: "#CCCCCC",
   },
   typography,
   isDarkTheme: false,

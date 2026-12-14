@@ -76,6 +76,7 @@ export const CustomDarkTheme: AtlasTheme = {
     borderSecondary: "#000000",
     backgroundPrimary: "#212122",
     backgroundOnPrimary: "#1a1a1a",
+    backgroundControl: "#404041",
   },
   typography,
   isDarkTheme: true,

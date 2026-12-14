@@ -2,78 +2,102 @@ import { useThemedStyle, SegmentedControl } from "atlas-design-system";
 import React, { useState, useCallback } from "react";
 import { ScrollView, View, StyleSheet } from "react-native";
 
+type Unit = "kg" | "lb";
+type Plates = "off" | "unlimited" | "limited";
+type Timescale = "all" | "day";
+
 export default function SegmentedControlGallery() {
   const styles = useStyles().styles;
-  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [unit, setUnit] = useState<Unit>("kg");
+  const [plates, setPlates] = useState<Plates>("unlimited");
+  const [stat, setStat] = useState(0);
+  const [timescale, setTimescale] = useState<Timescale>("all");
+  const [sound, setSound] = useState<boolean | null>(null);
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <View style={styles.section}>
-        <SegmentedControl
-          label="Segmented Control"
-          onChange={(option) => {
-            setSelectedIndex(option.value);
-          }}
+      <SegmentedControl<Unit>
+        label="Weight unit"
+        caption="Large (the default) and fill: the options share the width."
+        options={[
+          { label: "Kilograms", value: "kg" },
+          { label: "Pounds", value: "lb" },
+        ]}
+        value={unit}
+        onChange={setUnit}
+      />
+      <SegmentedControl<Plates>
+        label="Plates"
+        options={[
+          { label: "Off", value: "off" },
+          { label: "Unlimited", value: "unlimited" },
+          { label: "Limited", value: "limited" },
+        ]}
+        value={plates}
+        onChange={setPlates}
+        error={plates === "off" ? "The plate calculator is hidden." : undefined}
+      />
+      <SegmentedControl<number>
+        label="Four options with fitLabels"
+        options={[
+          { label: "1RM", value: 0 },
+          { label: "Volume", value: 1 },
+          { label: "Max. Weight", value: 2 },
+          { label: "Repetitions", value: 3 },
+        ]}
+        value={stat}
+        onChange={setStat}
+        fitLabels
+      />
+      <View style={styles.row}>
+        <SegmentedControl<Timescale>
+          size="small"
+          width="fit"
+          accessibilityLabel="Timescale"
           options={[
-            { label: "First", value: 0, selected: selectedIndex === 0 },
+            { label: "History", value: "all" },
+            { label: "Day", value: "day" },
           ]}
+          value={timescale}
+          onChange={setTimescale}
         />
-        <SegmentedControl
-          label="Segmented Control"
-          onChange={(option) => {
-            setSelectedIndex(option.value);
-          }}
+      </View>
+      <View style={styles.card}>
+        <SegmentedControl<boolean | null>
+          size="small"
+          surface="card"
+          label='Small, on a card (surface="card")'
           options={[
-            { label: "First", value: 0, selected: selectedIndex === 0 },
-            { label: "Second", value: 1, selected: selectedIndex === 1 },
+            { label: "Default", value: null },
+            { label: "Off", value: false },
+            { label: "On", value: true },
           ]}
-        />
-        <SegmentedControl
-          label="Segmented Control"
-          onChange={(option) => {
-            setSelectedIndex(option.value);
-          }}
-          options={[
-            { label: "First", value: 0, selected: selectedIndex === 0 },
-            { label: "Second", value: 1, selected: selectedIndex === 1 },
-            { label: "Third", value: 2, selected: selectedIndex === 2 },
-          ]}
-        />
-        <SegmentedControl
-          label="Segmented Control"
-          onChange={(option) => {
-            setSelectedIndex(option.value);
-          }}
-          options={[
-            { label: "First", value: 0, selected: selectedIndex === 0 },
-            { label: "Second", value: 1, selected: selectedIndex === 1 },
-            { label: "Third", value: 2, selected: selectedIndex === 2 },
-            { label: "Fourth", value: 3, selected: selectedIndex === 3 },
-          ]}
-        />
-        <SegmentedControl
-          label="Segmented Control No Options"
-          options={[]}
-          onChange={(option) => {
-            setSelectedIndex(0);
-          }}
+          value={sound}
+          onChange={setSound}
         />
       </View>
     </ScrollView>
   );
 }
+
 const useStyles = () =>
   useThemedStyle(
     useCallback(
       (t) =>
         StyleSheet.create({
-          section: {
-            rowGap: t.size.baseSize * 3,
-          },
           container: {
-            rowGap: t.size.baseSize * 4,
+            rowGap: t.size.baseSize * 5,
             paddingVertical: t.size.baseSize * 4,
             paddingHorizontal: t.size.baseSize * 4,
+          },
+          row: {
+            flexDirection: "row",
+            justifyContent: "flex-end",
+          },
+          card: {
+            padding: t.size.baseSize * 3,
+            borderRadius: t.borderRadius,
+            backgroundColor: t.colors.backgroundOnPrimary,
           },
         }),
       []

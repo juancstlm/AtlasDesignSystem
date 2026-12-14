@@ -33,6 +33,7 @@ const THEME: AtlasTheme = {
     borderSecondary: "#00000d",
     backgroundPrimary: "#00000e",
     backgroundOnPrimary: "#00000f",
+    backgroundControl: "#000010",
   },
 };
 const { colors: c, size, typography } = THEME;

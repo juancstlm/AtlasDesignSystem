@@ -25,6 +25,7 @@ export type AtlasTheme = {
     borderSecondary: string; // Color of the border when element is inactive
     backgroundPrimary: string; // The main background color
     backgroundOnPrimary: string; // Background color for items that will be on top of the background
+    backgroundControl: string; // A control's fill on backgroundOnPrimary (the selected segment): one step further toward the foreground
   };
   LIGHT_BAR_STYLE: string;
   DARK_BAR_STYLE: StatusBarStyle;
