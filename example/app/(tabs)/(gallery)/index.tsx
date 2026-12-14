@@ -10,6 +10,15 @@ export default function Index() {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.sectionHeader} category="h2">
+        Mocks
+      </Text>
+      <NavigationListRow
+        onPress={() => {
+          router.navigate("/settingsPlayground");
+        }}
+        label="Settings playground"
+      />
+      <Text style={styles.sectionHeader} category="h2">
         Theme
       </Text>
       <NavigationListRow
