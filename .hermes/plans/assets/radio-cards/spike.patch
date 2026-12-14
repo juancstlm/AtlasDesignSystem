@@ -1,0 +1,89 @@
+diff --git a/src/components/RadioOptionInput/RadioOptionInput.tsx b/src/components/RadioOptionInput/RadioOptionInput.tsx
+index a847680..a064b92 100644
+--- a/src/components/RadioOptionInput/RadioOptionInput.tsx
++++ b/src/components/RadioOptionInput/RadioOptionInput.tsx
+@@ -12,9 +12,14 @@ import { Option } from "../SelectInput/types";
+ import { Sheet } from "../Sheet";
+ import { Text } from "../Text";
+ import { Chevron } from "../Chevron";
+-import { RadioOptionItem } from "../RadioOptionItem";
++import { OptionCardGroup } from "../OptionCard";
++import { Button } from "../Button";
+ import { MenuItemDescription } from "../MenuItemDescription";
+ 
++// SPIKE (reverted): A = tap picks and closes, B = tap selects, Save closes.
++const SPIKE = "B" as "A" | "B";
++const CANCEL = "secondary" as "secondary" | "plain";
++
+ export type RadioOptionInputProps<T> = {
+   caption?: string;
+   label: string;
+@@ -42,6 +47,10 @@ export function RadioOptionInput<T>({
+   const value = useMemo(() => {
+     return options.find((v) => v.selected);
+   }, [options]);
++  const [draft, setDraft] = React.useState<T | undefined>(value?.value);
++  React.useEffect(() => {
++    if (sheetOpen) setDraft(value?.value);
++  }, [sheetOpen]);
+ 
+   const handleOptionPress = useCallback(
+     (option: Option<T>) => {
+@@ -65,18 +74,45 @@ export function RadioOptionInput<T>({
+         </TouchableOpacity>
+         {!!caption && <MenuItemDescription description={caption} />}
+       </View>
+-      <Sheet title={label} open={sheetOpen} setOpen={setSheetOpen}>
+-        {options.map((option) => {
+-          return renderOption ? (
+-            renderOption(option, handleOptionPress)
+-          ) : (
+-            <RadioOptionItem
+-              option={option}
+-              onPress={() => handleOptionPress(option)}
+-              key={option.value as string}
+-            />
+-          );
+-        })}
++      <Sheet
++        title={label}
++        open={sheetOpen}
++        setOpen={setSheetOpen}
++        footer={
++          SPIKE === "B" ? (
++            <View style={{ flexDirection: "row", columnGap: 15 }}>
++              <Button
++                appearance={CANCEL}
++                text="Cancel"
++                onPress={() => setSheetOpen(false)}
++                containerStyle={{ flex: 1 }}
++              />
++              <Button
++                text="Save"
++                containerStyle={{ flex: 1 }}
++                onPress={() => {
++                  const picked = options.find((o) => o.value === draft);
++                  if (picked) onChange(picked);
++                  setSheetOpen(false);
++                }}
++              />
++            </View>
++          ) : undefined
++        }
++      >
++        {renderOption ? (
++          options.map((option) => renderOption(option, handleOptionPress))
++        ) : (
++          <OptionCardGroup<T>
++            value={SPIKE === "B" ? draft : value?.value}
++            onChange={(v) => {
++              if (SPIKE === "B") return setDraft(v);
++              const picked = options.find((o) => o.value === v);
++              if (picked) handleOptionPress(picked);
++            }}
++            options={options.map((o) => ({ value: o.value, label: o.label }))}
++          />
++        )}
+       </Sheet>
+     </>
+   );
