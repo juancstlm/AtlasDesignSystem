@@ -1,4 +1,11 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   Keyboard,
   Platform,
@@ -13,6 +20,8 @@ import { FormSheet } from "react-native-screens/experimental";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useThemedStyle } from "../../hooks/useThemedStyle";
+import { AtlasLabelsContext } from "../../context";
+import { Button } from "../Button";
 
 import SheetHeader from "./components/SheetHeader";
 
@@ -35,7 +44,16 @@ export type SheetProps = {
   subtitle?: string;
   /** Replaces the title block. */
   headerComponent?: React.ReactNode;
-  /** Pinned under the content; stays visible when the content scrolls. */
+  /**
+   * Called by the Save button, after which the sheet closes. With `onSave`
+   * the sheet draws Cancel (closes without saving) and Save at the bottom;
+   * their words come from `AtlasLabelsContext`.
+   */
+  onSave?: () => void;
+  /**
+   * Pinned under the content; stays visible when the content scrolls.
+   * Replaces the Cancel / Save buttons.
+   */
   footer?: React.ReactNode;
   children?: React.ReactNode;
   /** Render the children in a plain View instead of a ScrollView. */
@@ -112,6 +130,7 @@ const Sheet = ({
   title,
   subtitle,
   headerComponent,
+  onSave,
   footer,
   children,
   disableScroll = false,
@@ -121,6 +140,7 @@ const Sheet = ({
   testID,
 }: SheetProps) => {
   const { styles, theme } = useStyles();
+  const labels = useContext(AtlasLabelsContext);
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
   const fitToContents = detents === "fitToContents";
@@ -266,7 +286,30 @@ const Sheet = ({
               {children}
             </ScrollView>
           )}
-          {!!footer && <View style={styles.footer}>{footer}</View>}
+          {footer ? (
+            <View style={styles.footer}>{footer}</View>
+          ) : (
+            !!onSave && (
+              <View style={[styles.footer, styles.actions]}>
+                <Button
+                  testID={testID ? `${testID}-cancel` : undefined}
+                  appearance="plain"
+                  text={labels.cancel}
+                  onPress={() => setOpen(false)}
+                  containerStyle={styles.action}
+                />
+                <Button
+                  testID={testID ? `${testID}-save` : undefined}
+                  text={labels.save}
+                  onPress={() => {
+                    onSave();
+                    setOpen(false);
+                  }}
+                  containerStyle={styles.action}
+                />
+              </View>
+            )
+          )}
         </View>
       )}
     </FormSheet>
@@ -288,6 +331,9 @@ const useStyles = () =>
           // A fixed detent: fill it, footer at the bottom.
           bodyFill: { flex: 1 },
           footer: { paddingTop: theme.size.baseSize * 5 },
+          // Cancel (plain) and Save (primary) share the row.
+          actions: { flexDirection: "row", columnGap: theme.size.baseSize * 3 },
+          action: { flex: 1 },
         }),
       []
     )

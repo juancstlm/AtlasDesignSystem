@@ -25,7 +25,6 @@ import { Sheet } from "../Sheet";
 import { Text } from "../Text";
 import { MenuItemDescription } from "../MenuItemDescription";
 import { useThemedStyle } from "../../hooks";
-import { Button } from "../Button";
 import { useInputFieldAnimatedBorder } from "../../hooks/useInputFieldAnimatedBorder";
 import { FieldError } from "../FieldError/FieldError";
 import {
@@ -216,15 +215,7 @@ const DateTimeInput = ({
           title={label}
           open={dateSheetOpen}
           setOpen={setDateSheetOpen}
-          footer={
-            <Button
-              text="Save"
-              onPress={() => {
-                onSave?.(date);
-                setDateSheetOpen(false);
-              }}
-            />
-          }
+          onSave={() => onSave?.(date)}
         >
           <View style={styles.pickerContainer}>
             <DateTimePicker
