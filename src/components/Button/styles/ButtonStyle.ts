@@ -1,133 +1,87 @@
-import { StyleProp, StyleSheet, TextStyle, ViewStyle } from "react-native";
 import { useCallback, useMemo } from "react";
+import { StyleSheet } from "react-native";
 
 import { useThemedStyle } from "../../../hooks";
-import { ButtonProps } from "../types";
 import { AtlasTheme } from "../../../types";
+import { ButtonAppearance, ButtonSize } from "../types";
 
-const getButtonStyle = (
-  styles: {
-    disabled: StyleProp<ViewStyle>;
-    primary: StyleProp<ViewStyle>;
-    secondary: StyleProp<ViewStyle>;
-    destructive: StyleProp<ViewStyle>;
-  },
-  appearance: ButtonProps["appearance"],
-  disabled: boolean
+// Theme tokens only: colours from `theme.colors`, sizes from `baseSize`, and
+// the theme's `borderRadius` as is, like TextInput and SegmentedControl.
+
+/**
+ * A disabled button keeps its own colours and fades, so each appearance stays
+ * recognisable when disabled. Opacity is not a colour, size or radius.
+ */
+export const BUTTON_DISABLED_OPACITY = 0.4;
+/** Pressed feedback: an instant dim, no animation. */
+export const BUTTON_PRESSED_OPACITY = 0.6;
+
+const labelColorFor = (
+  colors: AtlasTheme["colors"],
+  appearance: ButtonAppearance
 ) => {
-  const style = [styles.primary];
-
-  if (appearance === "secondary") {
-    style.push(styles.secondary);
+  switch (appearance) {
+    case "primary":
+      return colors.foregroundOnPrimary;
+    case "destructive":
+      return colors.secondaryNegative;
+    default:
+      return colors.foregroundPrimary;
   }
-
-  if (appearance === "destructive") {
-    style.push(styles.destructive);
-  }
-
-  if (disabled) {
-    style.push(styles.disabled);
-  }
-
-  return style;
-};
-
-const getButtonTextStyle = (
-  styles: {
-    disabled: StyleProp<TextStyle>;
-    primary: StyleProp<TextStyle>;
-  },
-  appearance: ButtonProps["appearance"],
-  disabled: boolean
-) => {
-  const style = [styles.primary];
-
-  if (disabled) {
-    style.push(styles.disabled);
-  }
-  return style;
 };
 
 export const useButtonStyles = (
-  appearance: ButtonProps["appearance"] = "primary",
-  disabled: boolean = false,
-  themeOverride?: AtlasTheme
+  appearance: ButtonAppearance = "primary",
+  size: ButtonSize = "regular",
+  disabled: boolean = false
 ) => {
-  const styles = useThemedStyle(
+  const { styles, theme } = useThemedStyle(
     useCallback(
-      (t) => {
-        let theme = t;
-        if (themeOverride) {
-          theme = themeOverride;
-        }
-        return StyleSheet.create({
-          default: {
-            borderRadius: theme.borderRadius,
+      (t) =>
+        StyleSheet.create({
+          container: {
+            alignItems: "center",
             justifyContent: "center",
-            backgroundColor: theme.colors.primary,
-            paddingHorizontal: theme.size.baseSize * 4,
-            paddingVertical: theme.size.baseSize * 2,
-            textAlign: "center",
+            paddingHorizontal: t.size.baseSize * 4,
+            borderRadius: t.borderRadius,
           },
-          secondary: {
-            backgroundColor: theme.colors.foregroundLowContrast,
-          },
-          destructiveContainer: {
-            borderRadius: theme.borderRadius,
-            justifyContent: "center",
-            paddingHorizontal: theme.size.baseSize * 4,
-            paddingVertical: theme.size.baseSize * 2,
-            textAlign: "center",
-            backgroundColor: theme.colors.secondaryNegative,
-          },
-          destructiveText: {
-            textAlign: "center",
-            color: theme.colors.backgroundPrimary,
-          },
-          defaultText: {
-            textAlign: "center",
-            color: theme.colors.foregroundOnPrimary,
-          },
-          disabled: {
-            backgroundColor: theme.colors.primaryLowContrast,
-          },
-          disabledText: {
-            color: theme.colors.foregroundOnPrimary,
-          },
-          loadingIndicator: {
-            color: theme.colors.foregroundOnPrimary,
-          },
-        });
-      },
-      [themeOverride]
+          regular: { height: t.size.baseSize * 11 },
+          small: { height: t.size.baseSize * 7 },
+          primary: { backgroundColor: t.colors.primary },
+          // The control fill, as the SegmentedControl track: the label
+          // carries the meaning.
+          secondary: { backgroundColor: t.colors.backgroundControl },
+          destructive: { backgroundColor: t.colors.backgroundControl },
+          plain: {},
+          disabled: { opacity: BUTTON_DISABLED_OPACITY },
+          pressed: { opacity: BUTTON_PRESSED_OPACITY },
+          label: { textAlign: "center" },
+        }),
+      []
     )
-  ).styles;
-
-  const buttonStyle = useMemo(() => {
-    return getButtonStyle(
-      {
-        disabled: styles.disabled,
-        primary: styles.default,
-        destructive: styles.destructiveContainer,
-        secondary: styles.secondary,
-      },
-      appearance,
-      disabled
-    );
-  }, [styles, appearance, disabled]);
-
-  const textStyle = useMemo(
-    () =>
-      getButtonTextStyle(
-        {
-          disabled: styles.disabledText,
-          primary: styles.defaultText,
-        },
-        appearance,
-        disabled
-      ),
-    [styles, appearance, disabled]
   );
 
-  return { styles, buttonStyle, textStyle };
+  const labelColor = labelColorFor(theme.colors, appearance);
+
+  const containerStyle = useMemo(
+    () => [
+      styles.container,
+      styles[size],
+      styles[appearance],
+      disabled && styles.disabled,
+    ],
+    [styles, size, appearance, disabled]
+  );
+
+  const labelStyle = useMemo(
+    () => [styles.label, { color: labelColor }],
+    [styles, labelColor]
+  );
+
+  return {
+    containerStyle,
+    pressedStyle: styles.pressed,
+    labelStyle,
+    labelColor,
+  };
 };

@@ -25,7 +25,7 @@ import { Sheet } from "../Sheet";
 import { Text } from "../Text";
 import { MenuItemDescription } from "../MenuItemDescription";
 import { useThemedStyle } from "../../hooks";
-import { PillButton } from "../PillButton";
+import { Button } from "../Button";
 import { useInputFieldAnimatedBorder } from "../../hooks/useInputFieldAnimatedBorder";
 import { FieldError } from "../FieldError/FieldError";
 import {
@@ -217,7 +217,7 @@ const DateTimeInput = ({
           open={dateSheetOpen}
           setOpen={setDateSheetOpen}
           footer={
-            <PillButton
+            <Button
               text="Save"
               onPress={() => {
                 onSave?.(date);

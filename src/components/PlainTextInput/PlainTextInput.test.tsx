@@ -249,7 +249,7 @@ describe("PlainTextInput pass-through", () => {
   });
 });
 
-// Theme tokens only, as in PillButton.test.tsx. Reads every style the
+// Theme tokens only, as in Button.test.tsx. Reads every style the
 // component renders, plus the colour props a TextInput takes, and fails on any
 // colour that isn't a theme token, any radius other than the theme's
 // borderRadius, any width other than borderWidth (or half), and any size that
