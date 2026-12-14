@@ -361,13 +361,66 @@ describe("Sheet", () => {
       });
     });
 
-    it("leaves iOS bottom padding to the system (UIKit lifts the sheet)", async () => {
+    it("ignores the keyboard on iOS (UIKit lifts the sheet)", async () => {
       await onIOS("26.0", async () => {
         await renderSheet();
+        const before = flat(screen.getByTestId("sheet") as never).paddingBottom;
         await showKeyboard();
+        const box = flat(screen.getByTestId("sheet") as never);
+        expect(box.paddingBottom).toBe(before);
+        expect(box.padding).toBe(pad);
+      });
+    });
+  });
+
+  // UIKit puts the bottom safe area under a custom (fitToContents) detent's
+  // content, so the content's own bottom padding gives way to it: measured on
+  // iOS 27, 25 pt of padding left 56 pt under the footer against the system
+  // sheet's 36 pt. What's left is never less than baseSize.
+  describe("iOS bottom padding", () => {
+    const base = ATLAS_LIGHT.size.baseSize;
+    const pad = base * 5;
+
+    it.each([
+      ["26.0", "iOS 26"],
+      ["18.6", "iOS 18"],
+    ])("fitToContents on %s gives the home-indicator inset back (%s)", async (version) => {
+      await onIOS(version, async () => {
+        await renderSheet();
+        // pad 25 − inset 34 < baseSize, so baseSize.
+        expect(flat(screen.getByTestId("sheet") as never).paddingBottom).toBe(base);
+      });
+    });
+
+    it("keeps the full padding without a bottom inset (home-button phones)", async () => {
+      await onIOS("26.0", async () => {
+        await renderSheet({}, { insets: NO_INSETS });
+        expect(flat(screen.getByTestId("sheet") as never).paddingBottom).toBe(pad);
+      });
+    });
+
+    it("subtracts only part of the padding for a small inset", async () => {
+      await onIOS("26.0", async () => {
+        await renderSheet({}, { insets: { ...NO_INSETS, bottom: base * 2 } });
+        expect(flat(screen.getByTestId("sheet") as never).paddingBottom).toBe(
+          pad - base * 2
+        );
+      });
+    });
+
+    it("leaves fixed detents alone", async () => {
+      await onIOS("26.0", async () => {
+        await renderSheet({ detents: [0.5] });
         const box = flat(screen.getByTestId("sheet") as never);
         expect(box.paddingBottom).toBeUndefined();
         expect(box.padding).toBe(pad);
+      });
+    });
+
+    it("adds nothing without default margins", async () => {
+      await onIOS("26.0", async () => {
+        await renderSheet({ defaultMargins: false });
+        expect(flat(screen.getByTestId("sheet") as never).paddingBottom).toBe(0);
       });
     });
   });

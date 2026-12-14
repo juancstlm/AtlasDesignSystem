@@ -190,6 +190,21 @@ const Sheet = ({
 
   const bodyStyle = fitToContents ? styles.bodyFit : styles.bodyFill;
 
+  // UIKit puts the bottom safe area under a custom (fitToContents) detent's
+  // content, on top of the content's own padding: 25 pt left 56 pt under the
+  // footer on iOS 27 against the system sheet's 36 pt. The padding gives the
+  // inset back, keeping at least baseSize.
+  const iosBottom = useMemo<ViewStyle | undefined>(() => {
+    if (Platform.OS !== "ios" || !fitToContents) {
+      return undefined;
+    }
+    if (!defaultMargins) {
+      return { paddingBottom: 0 };
+    }
+    const base = theme.size.baseSize;
+    return { paddingBottom: Math.max(base * 5 - insets.bottom, base) };
+  }, [fitToContents, defaultMargins, theme, insets.bottom]);
+
   return (
     <FormSheet
       isOpen={open}
@@ -208,6 +223,7 @@ const Sheet = ({
           style={[
             defaultMargins ? styles.box : styles.boxNoMargins,
             boxSizing,
+            iosBottom,
             containerStyle,
             androidBottom,
           ]}
