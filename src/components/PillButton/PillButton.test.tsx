@@ -49,12 +49,14 @@ const labelStyle = () =>
   StyleSheet.flatten(screen.getByText("Save").props.style) as TextStyle;
 
 describe("PillButton colours", () => {
+  // A disabled pill keeps its own colours and fades (opacity), so each
+  // appearance stays recognisable when disabled.
   const cases: [PillButtonAppearance, boolean, string | undefined, string][] = [
     ["filled", false, c.foregroundHighContrast, c.backgroundPrimary],
-    ["quiet", false, c.backgroundOnPrimary, c.foregroundLowContrast],
+    ["quiet", false, undefined, c.foregroundLowContrast],
     ["plain", false, undefined, c.foregroundLowContrast],
-    ["filled", true, c.foregroundLowContrast, c.backgroundPrimary],
-    ["quiet", true, c.foregroundLowContrast, c.backgroundPrimary],
+    ["filled", true, c.foregroundHighContrast, c.backgroundPrimary],
+    ["quiet", true, undefined, c.foregroundLowContrast],
     ["plain", true, undefined, c.foregroundLowContrast],
   ];
   it.each(cases)(
@@ -71,6 +73,30 @@ describe("PillButton colours", () => {
     expect(containerStyle().backgroundColor).toBe(c.foregroundHighContrast);
     expect(labelStyle().color).toBe(c.backgroundPrimary);
   });
+
+  it("quiet is outlined in the grey border token, borderWidth ÷ 2", async () => {
+    await renderPill({ appearance: "quiet" });
+    expect(containerStyle().borderColor).toBe(c.border);
+    expect(containerStyle().borderWidth).toBe(THEME.borderWidth / 2);
+  });
+
+  it.each(["filled", "plain"] as const)("%s has no outline", async (appearance) => {
+    await renderPill({ appearance });
+    expect(containerStyle().borderWidth).toBeUndefined();
+  });
+
+  it.each(["filled", "quiet", "plain"] as const)(
+    "%s fades when disabled, and only then",
+    async (appearance) => {
+      await renderPill({ appearance });
+      const enabled = containerStyle().opacity;
+      expect(enabled === undefined || enabled === 1).toBe(true);
+      await renderPill({ appearance, disabled: true });
+      const faded = containerStyle().opacity as number;
+      expect(faded).toBeGreaterThan(0);
+      expect(faded).toBeLessThan(1);
+    }
+  );
 });
 
 describe("PillButton sizes", () => {
