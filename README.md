@@ -47,7 +47,7 @@ npx expo install atlas-design-system @react-native-vector-icons/ionicons @react-
 ## Usage
 
 ```tsx
-// 1. Import the ThemeContext and a theme. You can make your own or use the provided light theme ATLAS_LIGHT
+// 1. Import the ThemeContext and a theme. You can make your own or use the provided ATLAS_LIGHT or ATLAS_DARK
 import { ThemeContext, ATLAS_LIGHT } from "atlas-design-system";
 
 export default function MyThemedApp() {

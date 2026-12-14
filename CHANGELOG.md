@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.0.0-beta.3] - 2026-12-13
+
+This is a beta. Install it with `npm install atlas-design-system@beta`; `latest` stays on 3.5.0 until 4.0.0 is out.
+
+### Added
+
+- `ATLAS_DARK`, a dark theme: a black page, dark grey cards, lighter grey controls and a blue accent.
+- `ATLAS_TYPOGRAPHY`, the type scale both themes share, for a custom theme that wants the same text sizes.
+- `FontWeights` accepts `"600"` (semibold).
+
+### Changed
+
+- `ATLAS_LIGHT` has a new look to match `ATLAS_DARK`. Apps that use it will look different:
+  - The page is light grey (`#F2F2F7`), cards are white and controls are grey.
+  - The accent is blue (`#0071E3`) instead of green. Green and red now mean only success and errors.
+  - Corners are 16 pt instead of 10.
+  - Text uses the system font with sizes close to iOS's text styles: large titles are 34 pt, body labels 15 pt semibold, and small text 13 pt regular instead of 12 pt at weight 200.
+  - Secondary text is darker (`#6C6C70`), so it passes the 4.5:1 contrast level on the page and on cards.
+
 ## [4.0.0-beta.2] - 2026-12-13
 
 This is a beta. Install it with `npm install atlas-design-system@beta`; `latest` stays on 3.5.0 until 4.0.0 is out.
