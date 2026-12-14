@@ -129,4 +129,20 @@ describe("DateTimeInput picker", () => {
       expect(open).not.toHaveBeenCalled();
     });
   });
+
+  it("iOS: Save saves the shown date and closes; Cancel closes without saving", async () => {
+    await onPlatform("ios", async () => {
+      const { onSave } = await renderInput();
+      const sheet = () => screen.getByTestId("form-sheet-mock");
+      await fireEvent.press(screen.getByText("Date of birth"));
+      await fireEvent.press(screen.getByRole("button", { name: "Cancel" }));
+      expect(onSave).not.toHaveBeenCalled();
+      expect(sheet().props.isOpen).toBe(false);
+
+      await fireEvent.press(screen.getAllByText("Date of birth")[0]);
+      await fireEvent.press(screen.getByRole("button", { name: "Save" }));
+      expect(onSave).toHaveBeenCalledWith(VALUE);
+      expect(sheet().props.isOpen).toBe(false);
+    });
+  });
 });

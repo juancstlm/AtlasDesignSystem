@@ -65,7 +65,10 @@ const WEIGHT_START = 150;
 const labelOf = (list: { value: string; label: string }[], value?: string) =>
   list.find((o) => o.value === value)?.label ?? "Not set";
 
-/** Cancel beside a primary Save, sharing the row. */
+/**
+ * A custom footer, for the two sheets whose Save is disabled until the draft
+ * is valid. The others use Sheet's own Cancel / Save (`onSave`).
+ */
 function Actions({
   id,
   onCancel,
@@ -262,16 +265,7 @@ export default function SheetGallery() {
         open={open === "stress"}
         setOpen={setOpenFor("stress")}
         title="What's your stress level?"
-        footer={
-          <Actions
-            id="stress"
-            onCancel={close}
-            onSave={() => {
-              setStress(draftStress);
-              close();
-            }}
-          />
-        }
+        onSave={() => setStress(draftStress)}
       >
         <OptionCardGroup
           testID="stress-options"
@@ -287,16 +281,7 @@ export default function SheetGallery() {
         setOpen={setOpenFor("experience")}
         title="How long have you been training?"
         subtitle="Your volume adapts to your experience"
-        footer={
-          <Actions
-            id="experience"
-            onCancel={close}
-            onSave={() => {
-              setExperience(draftExperience);
-              close();
-            }}
-          />
-        }
+        onSave={() => setExperience(draftExperience)}
       >
         <OptionCardGroup
           testID="experience-options"
@@ -331,16 +316,7 @@ export default function SheetGallery() {
         open={open === "long"}
         setOpen={setOpenFor("long")}
         title="Pick one"
-        footer={
-          <Actions
-            id="long"
-            onCancel={close}
-            onSave={() => {
-              setLong(draftLong);
-              close();
-            }}
-          />
-        }
+        onSave={() => setLong(draftLong)}
       >
         <OptionCardGroup
           testID="long-options"
@@ -357,16 +333,7 @@ export default function SheetGallery() {
         detents={[0.5]}
         title="Units"
         subtitle="A fixed half-height detent"
-        footer={
-          <Actions
-            id="fixed"
-            onCancel={close}
-            onSave={() => {
-              setUnit(draftUnit);
-              close();
-            }}
-          />
-        }
+        onSave={() => setUnit(draftUnit)}
       >
         <OptionCardGroup
           testID="fixed-options"

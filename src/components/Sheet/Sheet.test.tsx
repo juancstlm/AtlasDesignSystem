@@ -11,7 +11,7 @@ import {
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
-import { ThemeContext } from "../../context";
+import { AtlasLabelsContext, ThemeContext } from "../../context";
 import { ATLAS_LIGHT } from "../../themes";
 import { AtlasTheme } from "../../types";
 import { Text } from "../Text";
@@ -603,5 +603,74 @@ describe("Sheet", () => {
         }
       });
     });
+  });
+});
+
+// Owner's rule: every Atlas sheet defaults to Cancel / Save at the bottom.
+// `onSave` draws them; `footer` still replaces them.
+describe("Sheet Cancel / Save", () => {
+  it("draws Cancel and Save when given onSave", async () => {
+    await renderSheet({ onSave: jest.fn() });
+    expect(screen.getByRole("button", { name: "Cancel" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Save" })).toBeTruthy();
+  });
+
+  it("draws no buttons without onSave", async () => {
+    await renderSheet({ children: <Text>Body</Text> });
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("Save calls onSave, then closes", async () => {
+    const onSave = jest.fn();
+    const { setOpen } = await renderSheet({ onSave });
+    await fireEvent.press(screen.getByRole("button", { name: "Save" }));
+    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(setOpen).toHaveBeenCalledWith(false);
+    expect(onSave.mock.invocationCallOrder[0]).toBeLessThan(
+      setOpen.mock.invocationCallOrder[0]
+    );
+  });
+
+  it("Cancel closes without saving", async () => {
+    const onSave = jest.fn();
+    const { setOpen } = await renderSheet({ onSave });
+    await fireEvent.press(screen.getByRole("button", { name: "Cancel" }));
+    expect(onSave).not.toHaveBeenCalled();
+    expect(setOpen).toHaveBeenCalledWith(false);
+  });
+
+  it("a footer replaces Cancel / Save", async () => {
+    await renderSheet({ onSave: jest.fn(), footer: <Text>Custom</Text> });
+    expect(screen.getByText("Custom")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+  });
+
+  it("Cancel is plain and Save is primary, sharing the row", async () => {
+    await renderSheet({ onSave: jest.fn(), testID: "s" });
+    const cancel = flat(screen.getByTestId("s-cancel") as never);
+    const save = flat(screen.getByTestId("s-save") as never);
+    expect(cancel.backgroundColor).toBeUndefined();
+    expect(save.backgroundColor).toBe(ATLAS_LIGHT.colors.primary);
+    expect(cancel.flex).toBe(1);
+    expect(save.flex).toBe(1);
+  });
+
+  it("takes its words from AtlasLabelsContext", async () => {
+    await render(
+      <SafeAreaProvider
+        initialMetrics={{
+          frame: { x: 0, y: 0, width: 402, height: 874 },
+          insets: INSETS,
+        }}
+      >
+        <AtlasLabelsContext.Provider
+          value={{ save: "Guardar", cancel: "Cancelar" }}
+        >
+          <Sheet open setOpen={jest.fn()} onSave={jest.fn()} />
+        </AtlasLabelsContext.Provider>
+      </SafeAreaProvider>
+    );
+    expect(screen.getByRole("button", { name: "Guardar" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Cancelar" })).toBeTruthy();
   });
 });

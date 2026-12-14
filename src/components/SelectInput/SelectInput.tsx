@@ -33,21 +33,28 @@ import {
 import { useInputFieldFontSizeInterpolationOutputRange } from "../../hooks/useInputFieldFontSizeInterpolationOutputRange";
 import { useFieldTextGrowth } from "../../hooks/useFieldTextGrowth";
 import { FIELD_HEIGHT_MULTIPLIER } from "../../constants";
+import { PickerOptions, useOptionsDraft } from "../OptionCard/PickerOptions";
 
 import { Option } from "./types";
-import SelectionItem from "./components/SelectionItem";
 
 export type SelectInputProps<T> = {
   caption?: string;
   label: string;
   options: Option<T>[];
+  /** Called by the sheet's Save button with the picked option. */
   onChange: (newValue: Option<T>) => void;
   error?: string;
+  /**
+   * Draws an option in the sheet instead of its card. `option.selected` is
+   * the unsaved pick; `onPress(option)` picks it (Save still saves it).
+   */
   renderOption?: (
     option: Option<T>,
     onPress: (option: Option<T>) => void
   ) => React.ReactNode;
   containerStyle?: StyleProp<ViewStyle>;
+  /** On the sheet; its cards get `${testID}-options-${index}`. */
+  testID?: string;
 };
 
 function SelectInput<T>({
@@ -58,6 +65,7 @@ function SelectInput<T>({
   error,
   renderOption,
   containerStyle,
+  testID,
 }: SelectInputProps<T>) {
   const growth = useFieldTextGrowth();
   const styles = useStyles(growth.height).styles;
@@ -67,6 +75,7 @@ function SelectInput<T>({
   }, [options]);
 
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [draft, setDraft] = useOptionsDraft(options, sheetOpen);
   const isInitialMount = useRef(true);
 
   const animatedValue = useSharedValue(0);
@@ -138,10 +147,12 @@ function SelectInput<T>({
     };
   });
 
-  const handleOptionPress = useCallback((option: Option<T>) => {
-    onChange(option);
-    setSheetOpen(false);
-  }, []);
+  const handleSave = () => {
+    const picked = options.find((o) => o.value === draft[0]);
+    if (picked) {
+      onChange(picked);
+    }
+  };
 
   return (
     <View style={containerStyle}>
@@ -163,19 +174,20 @@ function SelectInput<T>({
         </Animated.View>
       </TouchableOpacity>
       {!!caption && <MenuItemDescription description={caption} />}
-      <Sheet open={sheetOpen} setOpen={setSheetOpen} title={label}>
-        {options.map((option, i) =>
-          renderOption ? (
-            renderOption(option, handleOptionPress)
-          ) : (
-            <TouchableOpacity
-              onPress={() => handleOptionPress(option)}
-              key={i + option.label}
-            >
-              <SelectionItem option={option} />
-            </TouchableOpacity>
-          )
-        )}
+      <Sheet
+        testID={testID}
+        open={sheetOpen}
+        setOpen={setSheetOpen}
+        title={label}
+        onSave={handleSave}
+      >
+        <PickerOptions
+          options={options}
+          draft={draft}
+          setDraft={setDraft}
+          renderOption={renderOption}
+          testID={testID ? `${testID}-options` : undefined}
+        />
       </Sheet>
     </View>
   );
