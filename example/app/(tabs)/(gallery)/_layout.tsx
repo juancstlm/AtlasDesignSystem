@@ -46,6 +46,14 @@ export default function GalleryLayout() {
       <Stack.Screen name="buttonGallery" options={{ title: "Button" }} />
       <Stack.Screen name="sheetGallery" options={{ title: "Sheet" }} />
       <Stack.Screen
+        name="pillButtonGallery"
+        options={{ title: "Pill Button" }}
+      />
+      <Stack.Screen
+        name="optionCardGallery"
+        options={{ title: "Option Card" }}
+      />
+      <Stack.Screen
         name="selectInputGallery"
         options={{ title: "Select Input" }}
       />
