@@ -7,7 +7,15 @@ export type TypographyVariants =
   | "p2"
   | "p3";
 
-export type FontWeights = "200" | "300" | "400" | "500" | "700" | "800" | "900";
+export type FontWeights =
+  | "200"
+  | "300"
+  | "400"
+  | "500"
+  | "600"
+  | "700"
+  | "800"
+  | "900";
 
 export interface TypographyStyles {
   fontSize: number;
