@@ -1,0 +1,102 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  :root{--fg:var(--foreground,#e8e8e8);--mut:var(--muted-foreground,#9a9a9a);--bd:var(--border,#3a3a3a);--ac:var(--accent,#d9a520);--cd:var(--card,#1c1c1c)}
+  body{color:var(--fg);font:14px/1.45 -apple-system,system-ui,sans-serif}
+  h3{margin:14px 0 4px;font-size:15px}
+  h4{margin:14px 0 6px;font-size:13.5px}
+  .note{color:var(--mut);font-size:12.5px;margin:2px 0 8px;max-width:920px}
+  .grid{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+  .cell{display:flex;flex-direction:column;gap:6px;width:288px}
+  .cap{font-size:12px;color:var(--mut)}
+  .page{border-radius:16px;padding:10px 0 0;overflow:hidden;position:relative;height:430px}
+  .sheet{position:absolute;left:0;right:0;bottom:0;font-family:-apple-system,system-ui,sans-serif}
+  .sheet.glass{left:5px;right:5px;bottom:5px;border-radius:30px;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.07)}
+  .row{display:flex;align-items:center}
+  table{border-collapse:collapse;max-width:940px;width:100%}
+  td,th{border:1px solid var(--bd);padding:5px 8px;font-size:12px;text-align:left;vertical-align:top}
+  th{color:var(--mut);font-weight:600}
+  code{font-size:11.5px}
+  .sw{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:4px;border:1px solid #8888}
+  .send{margin-top:12px;display:flex;gap:8px;align-items:center}
+  textarea{flex:1;min-height:34px;font:inherit;font-size:12.5px;color:var(--fg);background:var(--cd);border:1px solid var(--bd);border-radius:8px;padding:6px}
+  button.a{font:inherit;font-size:13px;color:#000;background:var(--ac);border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600}
+  button.b{font:inherit;font-size:13px;color:var(--fg);background:var(--cd);border:1px solid var(--bd);border-radius:8px;padding:8px 14px;cursor:pointer}
+</style></head><body>
+<h3>Final mock: Atlas 4.0.0-beta Sheet, PillButton and OptionCard</h3>
+<p class="note">The colours are real theme tokens: OneRM <b>Night</b> and the Atlas <b>Light</b> default. Every size is <code>baseSize</code> × n and every radius <code>borderRadius</code> × n. No other literal is used: the multipliers are listed below, and there are no hex values or new tokens. The glass is drawn in HTML. On the phone it's the system's own sheet, as in the spike 001 captures. The phones are drawn at about 75% size.</p>
+<div id="sheets"></div>
+<h4>PillButton</h4>
+<div id="buttons" class="grid"></div>
+<h4>What each one uses</h4>
+<table>
+<tr><th>Part</th><th>Colour token</th><th>Size (baseSize 5 · borderRadius 10)</th></tr>
+<tr><td>PillButton filled</td><td>fill <code>foregroundHighContrast</code>, label <code>backgroundPrimary</code></td><td rowspan="3">regular: height ×11 (55), radius <code>borderRadius</code>×3 (30), label <code>h3</code><br>small: height ×7 (35), radius <code>borderRadius</code>×2 (20), padding ×4, label <code>p1</code></td></tr>
+<tr><td>PillButton quiet</td><td>fill <code>backgroundOnPrimary</code>, label <code>foregroundLowContrast</code></td></tr>
+<tr><td>PillButton plain</td><td>no fill, label <code>foregroundLowContrast</code></td></tr>
+<tr><td>PillButton disabled</td><td>fill <code>foregroundLowContrast</code>, label <code>backgroundPrimary</code> (plain: label <code>foregroundLowContrast</code>)</td><td>same as its size</td></tr>
+<tr><td>OptionCard</td><td>border <code>backgroundOnPrimary</code> → <code>primary</code> when selected; label <code>foregroundLowContrast</code> → <code>foregroundHighContrast</code>; description <code>foregroundLowContrast</code>; radio ring <code>foregroundLowContrast</code> → <code>primary</code>, dot <code>primary</code></td><td>min height ×11, radius <code>borderRadius</code>×3, border <code>borderWidth</code>÷2, padding ×4 / ×3, ring ×5, dot ×3, gap between cards ×2</td></tr>
+<tr><td>Sheet</td><td>iOS 26+: system glass (no colour set). iOS 18–25 and Android: <code>backgroundPrimary</code>. Title <code>foregroundHighContrast</code> <code>h2</code>, subtitle low contrast <code>p1</code></td><td>padding ×5; title→content ×5; content→footer ×5; button gap ×4. Android corners <code>borderRadius</code>×3. iOS corners belong to the system (concentric on 26+), and Atlas doesn't set them</td></tr>
+</table>
+<div class="send"><textarea id="extra" placeholder="Changes (optional)"></textarea><button class="b" id="chg">Send changes</button><button class="a" id="ok">Approve</button></div>
+<script>
+const T={
+ night:{name:'OneRM Night',b:5,r:10,w:2,c:{primary:'#69EEE0',fgHi:'#ffffff',fgLo:'#8A8A8A',bgP:'#212122',bgOn:'#1a1a1a'},glass:'linear-gradient(160deg,rgba(74,74,76,.94),rgba(40,40,42,.95) 45%,rgba(36,36,38,.97))',page:'#0e0e0f',row:'#1b1b1d',rowfg:'#cfcfcf'},
+ light:{name:'Atlas Light',b:5,r:10,w:2,c:{primary:'#21b473',fgHi:'#0B0B0B',fgLo:'#8A8A8A',bgP:'#f1f1f1',bgOn:'#e4e4e4'},glass:'linear-gradient(160deg,rgba(255,255,255,.92),rgba(244,244,246,.94))',page:'#e9e9ec',row:'#ffffff',rowfg:'#333'}
+};
+const S=0.75; // scale
+const px=v=>(v*S)+'px';
+function pill(t,{app='filled',size='regular',disabled=false,label='Save',flex=true}={}){
+  const c=t.c, h=size==='regular'?t.b*11:t.b*7, rad=size==='regular'?t.r*3:t.r*2;
+  let bg='transparent',fg=c.fgLo;
+  if(app==='filled'){bg=c.fgHi;fg=c.bgP} if(app==='quiet'){bg=c.bgOn;fg=c.fgLo}
+  if(disabled&&app!=='plain'){bg=c.fgLo;fg=c.bgP}
+  const fs=size==='regular'?17:14;
+  return `<div style="${flex?'flex:1;':''}height:${px(h)};border-radius:${px(rad)};background:${bg};color:${fg};display:flex;align-items:center;justify-content:center;font-weight:700;font-size:${px(fs)};padding:0 ${px(t.b*4)}">${label}</div>`;
+}
+function card(t,label,desc,sel){
+  const c=t.c;
+  return `<div style="min-height:${px(t.b*11)};border-radius:${px(t.r*3)};border:${px(t.w/2)} solid ${sel?c.primary:c.bgOn};padding:${px(t.b*3)} ${px(t.b*4)};display:flex;align-items:center;gap:${px(t.b*2)};box-sizing:border-box">
+   <div style="flex:1"><div style="font-weight:700;font-size:${px(17)};color:${sel?c.fgHi:c.fgLo}">${label}</div>${desc?`<div style="font-size:${px(14)};color:${c.fgLo};margin-top:2px">${desc}</div>`:''}</div>
+   <div style="width:${px(t.b*5)};height:${px(t.b*5)};border-radius:50%;border:${px(t.w)} solid ${sel?c.primary:c.fgLo};display:flex;align-items:center;justify-content:center;box-sizing:border-box">${sel?`<div style="width:${px(t.b*3)};height:${px(t.b*3)};border-radius:50%;background:${c.primary}"></div>`:''}</div></div>`;
+}
+function sheet(t,kind,platform){
+  const c=t.c, pad=px(t.b*5);
+  let body='', title='', sub='', footer='';
+  if(kind==='stress'){title="What's your stress level?";body=['Low','Moderate','High'].map((l,i)=>card(t,l,'',i===0)).join(`<div style="height:${px(t.b*2)}"></div>`);footer=pill(t,{app:'plain',label:'Cancel'})+pill(t,{})}
+  if(kind==='exp'){title='How long have you been training?';sub='Your volume adapts to your experience';body=[['Just started','Less than 12 months'],['Intermediate','1 to 3 years'],['Advanced','Over 3 years']].map((l,i)=>card(t,l[0],l[1],i===2)).join(`<div style="height:${px(t.b*2)}"></div>`);footer=pill(t,{app:'plain',label:'Cancel'})+pill(t,{})}
+  if(kind==='weight'){title="What's your weight?";body=`<div style="height:${px(t.b*18)};border-radius:${px(t.r*3)};background:${c.bgOn};display:flex;align-items:center;justify-content:space-between;padding:0 ${px(t.b*3)}">${pill(t,{app:'quiet',size:'small',label:'−',flex:false})}${pill(t,{app:'quiet',size:'small',label:'+',flex:false})}</div>`;footer=pill(t,{app:'quiet',label:'Cancel'})+pill(t,{disabled:true})}
+  const glass=platform==='ios26';
+  const bg=glass?t.glass:c.bgP;
+  const radius=platform==='android'?`border-radius:${px(t.r*3)} ${px(t.r*3)} 0 0;`:platform==='ios18'?`border-radius:${px(10*1)} ${px(10*1)} 0 0;`:'';
+  const grab=platform==='android'?`<div style="width:32px;height:4px;border-radius:2px;background:${c.fgLo};margin:0 auto ${px(t.b*2)}"></div>`:'';
+  return `<div class="sheet ${glass?'glass':''}" style="background:${bg};${radius}padding:${glass?pad:platform==='android'?px(t.b*2)+' '+pad+' '+pad:pad}">${grab}
+   <div style="text-align:center;font-weight:700;font-size:${px(20)};color:${c.fgHi}">${title}</div>
+   ${sub?`<div style="text-align:center;font-size:${px(14)};color:${c.fgLo};margin-top:${px(t.b*2)}">${sub}</div>`:''}
+   <div style="height:${pad}"></div>${body}
+   <div class="row" style="gap:${px(t.b*4)};margin-top:${pad}">${footer}</div></div>`;
+}
+function phone(t,kind,platform,cap){
+  const rows=['Name','Gender','Date of birth','Experience','Weight'].map(r=>`<div style="padding:9px 12px;border-bottom:1px solid ${t.page};color:${t.rowfg};font-size:12px;background:${t.row}">${r}</div>`).join('');
+  return `<div class="cell"><div class="page" style="background:${t.page}"><div style="padding:0 8px">${rows}</div><div style="position:absolute;inset:0;background:rgba(0,0,0,${t===T.night?.45:.25})"></div>${sheet(t,kind,platform)}</div><div class="cap">${cap}</div></div>`;
+}
+let h='';
+for(const k of ['night','light']){const t=T[k];
+ h+=`<h4>${t.name}</h4><div class="grid">`+
+  phone(t,'stress','ios26','iOS 26+ · system glass, inset 8 pt')+
+  phone(t,'exp','ios26','iOS 26+ · subtitle + descriptions')+
+  phone(t,'weight','ios18','iOS 18–25 · opaque <code>backgroundPrimary</code>, docked; Save disabled; quiet Cancel')+
+  phone(t,'stress','android','Android · Material sheet, <code>backgroundPrimary</code>, corners <code>borderRadius</code>×3')+`</div>`;}
+document.getElementById('sheets').innerHTML=h;
+let b='';
+for(const k of ['night','light']){const t=T[k];
+ b+=`<div class="cell" style="width:440px;background:${t.c.bgP};border-radius:12px;padding:12px;gap:10px"><div class="cap" style="color:${t.c.fgLo}">${t.name}</div>
+  <div class="row" style="gap:10px">${pill(t,{label:'Filled'})}${pill(t,{app:'quiet',label:'Quiet'})}${pill(t,{app:'plain',label:'Plain'})}</div>
+  <div class="row" style="gap:10px">${pill(t,{disabled:true,label:'Disabled'})}${pill(t,{app:'quiet',disabled:true,label:'Disabled'})}${pill(t,{app:'plain',disabled:true,label:'Disabled'})}</div>
+  <div class="row" style="gap:10px">${pill(t,{size:'small',label:'Small',flex:false})}${pill(t,{app:'quiet',size:'small',label:'Small',flex:false})}${pill(t,{app:'plain',size:'small',label:'Small',flex:false})}</div></div>`;}
+document.getElementById('buttons').innerHTML=b;
+const send=t=>{if(window.hermes&&window.hermes.send)window.hermes.send(t)};
+document.getElementById('ok').onclick=()=>{const x=document.getElementById('extra').value.trim();send('Sheet final mock: Approve'+(x?`. Note: ${x}`:''))};
+document.getElementById('chg').onclick=()=>{const x=document.getElementById('extra').value.trim();if(x)send('Sheet final mock changes: '+x)};
+</script>
+</body></html>

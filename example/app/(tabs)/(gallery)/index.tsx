@@ -95,6 +95,18 @@ export default function Index() {
       />
       <NavigationListRow
         onPress={() => {
+          router.navigate("/pillButtonGallery");
+        }}
+        label="Pill Button"
+      />
+      <NavigationListRow
+        onPress={() => {
+          router.navigate("/optionCardGallery");
+        }}
+        label="Option Card"
+      />
+      <NavigationListRow
+        onPress={() => {
           router.navigate("/navigationListRowGallery");
         }}
         label="Navigation List Row"

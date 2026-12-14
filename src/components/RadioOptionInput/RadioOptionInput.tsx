@@ -65,7 +65,7 @@ export function RadioOptionInput<T>({
         </TouchableOpacity>
         {!!caption && <MenuItemDescription description={caption} />}
       </View>
-      <Sheet header={label} open={sheetOpen} setOpen={setSheetOpen}>
+      <Sheet title={label} open={sheetOpen} setOpen={setSheetOpen}>
         {options.map((option) => {
           return renderOption ? (
             renderOption(option, handleOptionPress)

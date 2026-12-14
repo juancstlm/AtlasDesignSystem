@@ -7,6 +7,42 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.0.0-beta.0] - 2026-12-13
+
+This is a beta. Install it with `npm install atlas-design-system@beta`; `latest` stays on 3.5.0 until 4.0.0 is out.
+
+### Breaking
+
+- `Sheet` is now the platform's own sheet, built on `FormSheet` from `react-native-screens`. On iOS 26 and later it floats a little above the screen edges with the system's glass background. On iOS 18 to 25 it is the docked system sheet, and on Android the Material bottom sheet, both filled with the theme's `backgroundPrimary`. Swipe down, a tap above the sheet and the Android back button all call `setOpen(false)`.
+- New required peer dependency: `react-native-screens` `~4.30.1`. Expo Router apps already have it. The sheet uses the library's experimental API, so Atlas pins a narrow range.
+- iOS 18 is the oldest iOS that 4.x supports.
+- `Sheet` props:
+  - `header` is renamed `title`. The title is centred, with no divider under it. The new `subtitle` adds a quieter line below the title.
+  - `transparent` and `footerPadding` are removed. The footer now sits under the content and stays in view when the content scrolls, so it no longer needs padding reserved for it.
+  - `setOpen` takes `(open: boolean) => void`. A `useState` setter still fits.
+  - New: `detents` (`"fitToContents"` by default, or fractions of the screen such as `[0.5]`) and `testID`.
+- `SheetHeader` draws the centred title and subtitle block that `Sheet` uses, without the divider.
+- The sheet's padding grows from `baseSize` × 4 to `baseSize` × 5.
+
+### Added
+
+- `PillButton`: a rounded button in three styles (`filled`, `quiet`, `plain`) and two sizes (`regular`, `small`), with `disabled` and `loading`. `quiet` is outlined in the theme's grey `border` colour. A disabled button keeps its style and fades. Put two of them in a sheet's `footer` for a Cancel and Save row.
+- `OptionCard` and `OptionCardGroup`: choices drawn as bordered cards with a radio or a checkbox on the right and an optional description line.
+- All three take every colour from the theme and every size from `baseSize`, and use the theme's `borderRadius` for their corners as `Button` and `TextInput` do, so they follow a custom theme without extra props.
+
+### Changed
+
+- The Save buttons in `CheckboxOptionInput` and `DateTimeInput` are now a filled `PillButton`.
+- `SelectInput`, `RadioOptionInput`, `CheckboxOptionInput` and `DateTimeInput` open the new sheet. Their props are unchanged.
+- On Android, `DateTimeInput` opens the system date or time dialog straight from the field, with no sheet. The dialog's OK saves the date (calling `onChange` and `onSave`) and its Cancel leaves the value alone. Android has no combined picker, so `mode="datetime"` opens the date dialog and `mode="countdown"` opens the time dialog.
+
+### Things to know when you upgrade
+
+- On iOS 26 the sheet's glass follows the app's light or dark appearance, not the Atlas theme. If your app has its own theme switch, call `Appearance.setColorScheme("dark" | "light")` when the theme changes.
+- A `Sheet` rendered inside a `ScrollView` takes its touches through that ScrollView. Give the ScrollView `keyboardShouldPersistTaps="handled"`, or the first tap on a sheet button while the keyboard is up only closes the keyboard.
+- On iOS 26, touching a floating glass sheet makes the whole sheet glow a little and grow by about 2 pt. The system does this and there is no setting to turn the effect off.
+- On Android the sheet moves up for the keyboard after the keyboard has finished opening, so the sheet lags behind the keyboard briefly.
+
 ## [3.5.0] - 2026-12-13
 
 ### Added
