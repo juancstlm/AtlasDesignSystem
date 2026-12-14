@@ -93,7 +93,8 @@ const useStyles = () =>
             minHeight: t.size.baseSize * 11,
             borderRadius: t.borderRadius * 3,
             borderWidth: t.borderWidth / 2,
-            borderColor: t.colors.backgroundOnPrimary,
+            // Grey, so an unselected card still shows its edge on a black or glass sheet.
+            borderColor: t.colors.border,
             paddingVertical: t.size.baseSize * 3,
             paddingHorizontal: t.size.baseSize * 4,
             flexDirection: "row",
