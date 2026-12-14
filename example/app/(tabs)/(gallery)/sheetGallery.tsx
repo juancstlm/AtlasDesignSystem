@@ -3,8 +3,8 @@ import { ScrollView, StyleSheet, TextInput, View } from "react-native";
 import {
   NavigationListRow,
   OptionCardGroup,
-  PillButton,
-  PillButtonAppearance,
+  Button,
+  ButtonAppearance,
   Sheet,
   Text,
   useTheme,
@@ -13,7 +13,7 @@ import {
 
 /**
  * The "Personal details" screen from the sheet spike, on the real Sheet,
- * PillButton and OptionCard. Each row opens a Sheet that edits a draft: Save
+ * Button and OptionCard. Each row opens a Sheet that edits a draft: Save
  * commits it, Cancel / swipe / backdrop / Android back discard it.
  */
 
@@ -65,7 +65,7 @@ const WEIGHT_START = 150;
 const labelOf = (list: { value: string; label: string }[], value?: string) =>
   list.find((o) => o.value === value)?.label ?? "Not set";
 
-/** Cancel beside a filled Save, sharing the row. */
+/** Cancel beside a primary Save, sharing the row. */
 function Actions({
   id,
   onCancel,
@@ -77,19 +77,19 @@ function Actions({
   onCancel: () => void;
   onSave: () => void;
   saveDisabled?: boolean;
-  cancelAppearance?: PillButtonAppearance;
+  cancelAppearance?: ButtonAppearance;
 }) {
   const { styles } = useStyles();
   return (
     <View style={styles.actions}>
-      <PillButton
+      <Button
         testID={`${id}-cancel`}
         appearance={cancelAppearance}
         text="Cancel"
         onPress={onCancel}
         containerStyle={styles.grow}
       />
-      <PillButton
+      <Button
         testID={`${id}-save`}
         text="Save"
         disabled={saveDisabled}
@@ -100,7 +100,7 @@ function Actions({
   );
 }
 
-/** − value + in a bordered well, from small quiet PillButtons. */
+/** − value + in a bordered well, from small secondary Buttons. */
 function Stepper({
   value,
   onChange,
@@ -113,9 +113,9 @@ function Stepper({
   const { styles } = useStyles();
   return (
     <View style={styles.well}>
-      <PillButton
+      <Button
         testID="weight-minus"
-        appearance="quiet"
+        appearance="secondary"
         size="small"
         text="−"
         accessibilityLabel="Decrease"
@@ -124,9 +124,9 @@ function Stepper({
       <Text testID="weight-value" category="h1xl">
         {value === undefined ? "–" : `${value} ${unit}`}
       </Text>
-      <PillButton
+      <Button
         testID="weight-plus"
-        appearance="quiet"
+        appearance="secondary"
         size="small"
         text="+"
         accessibilityLabel="Increase"
@@ -232,7 +232,7 @@ export default function SheetGallery() {
         footer={
           <Actions
             id="name"
-            cancelAppearance="quiet"
+            cancelAppearance="secondary"
             onCancel={close}
             saveDisabled={!draftName.trim()}
             onSave={() => {
