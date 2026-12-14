@@ -194,7 +194,7 @@ export default function SheetGallery() {
       />
       <NavigationListRow
         label="Weight"
-        caption={weight === undefined ? "Not set" : `${weight} ${unit}`}
+        caption={weight === undefined ? "Not set" : `${weight} lb`}
         onPress={() => {
           setDraftWeight(weight);
           setOpen("weight");
@@ -323,7 +323,7 @@ export default function SheetGallery() {
           />
         }
       >
-        <Stepper value={draftWeight} onChange={setDraftWeight} unit={unit} />
+        <Stepper value={draftWeight} onChange={setDraftWeight} unit="lb" />
       </Sheet>
 
       <Sheet
@@ -391,7 +391,8 @@ const useStyles = () =>
             minHeight: t.size.baseSize * 18,
             borderRadius: t.borderRadius * 3,
             borderWidth: t.borderWidth / 2,
-            borderColor: t.colors.backgroundOnPrimary,
+            // The same grey edge as an unselected OptionCard (plan D12).
+            borderColor: t.colors.border,
             paddingHorizontal: t.size.baseSize * 3,
             flexDirection: "row",
             alignItems: "center",
