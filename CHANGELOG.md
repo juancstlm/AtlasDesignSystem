@@ -7,6 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.0.0-beta.1] - 2026-12-13
+
+This is a beta. Install it with `npm install atlas-design-system@beta`; `latest` stays on 3.5.0 until 4.0.0 is out.
+
+### Added
+
+- `Sheet` can now stay open while it holds unsaved edits. Pass `preventDismiss={true}` (the default is `false`) and a swipe down or a tap above the sheet no longer closes the sheet, and `setOpen` is not called. The sheet calls the new `onDismissPrevented` callback instead, where your app can ask whether to discard the edits:
+
+  ```tsx
+  <Sheet
+    open={open}
+    setOpen={setOpen}
+    preventDismiss={dirty}
+    onDismissPrevented={() =>
+      Alert.alert("Discard changes?", undefined, [
+        { text: "Keep editing", style: "cancel" },
+        { text: "Discard", style: "destructive", onPress: () => setOpen(false) },
+      ])
+    }
+  >
+    <TextInput label="Notes" value={draft} onChangeText={setDraft} multiline />
+  </Sheet>
+  ```
+
+  Setting `open` to `false` from your code still closes the sheet while `preventDismiss` is `true`. Both props are optional, so existing sheets behave as before.
+- `preventDismiss` works on iOS only. On Android, `react-native-screens` 4.30 does not support it: the back button, a tap on the dimmed area and a swipe down still close the sheet and call `setOpen(false)`, and `onDismissPrevented` is never called.
+
 ## [4.0.0-beta.0] - 2026-12-13
 
 This is a beta. Install it with `npm install atlas-design-system@beta`; `latest` stays on 3.5.0 until 4.0.0 is out.
