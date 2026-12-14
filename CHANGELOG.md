@@ -33,6 +33,19 @@ This is a beta. Install it with `npm install atlas-design-system@beta`; `latest`
 
   Setting `open` to `false` from your code still closes the sheet while `preventDismiss` is `true`. Both props are optional, so existing sheets behave as before.
 - `preventDismiss` works on iOS only. On Android, `react-native-screens` 4.30 does not support it: the back button, a tap on the dimmed area and a swipe down still close the sheet and call `setOpen(false)`, and `onDismissPrevented` is never called.
+- `PlainTextInput` is a new text field for a sheet whose only control is text, such as a rename sheet or a notes sheet. The field has no border, no background and no visible label, and its text uses the theme's `h3` style. Pass the previous value as `placeholder` and the field shows it dimmed once the user clears the text. Pass `error` and a message appears under the text in the error colour the other fields use, while the typed text keeps its normal colour; screen readers hear the message as the field's hint. `accessibilityLabel` is required, because nothing on screen labels the field. `align` (`"center"` by default, or `"left"`) aligns the text and the message, and `multiline` lets the field grow with its text. Every other React Native `TextInput` prop, such as `maxLength`, `autoFocus` or `selectTextOnFocus`, goes to the inner `TextInput`:
+
+  ```tsx
+  <PlainTextInput
+    value={draft}
+    onChangeText={setDraft}
+    accessibilityLabel="Workout name"
+    placeholder={name}
+    error={taken ? "You already have a workout with this name." : undefined}
+    autoFocus
+    selectTextOnFocus
+  />
+  ```
 
 ## [4.0.0-beta.0] - 2026-12-13
 
