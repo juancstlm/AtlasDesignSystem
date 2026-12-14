@@ -7,6 +7,54 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.0.0-beta.2] - 2026-12-13
+
+This is a beta. Install it with `npm install atlas-design-system@beta`; `latest` stays on 3.5.0 until 4.0.0 is out.
+
+### Breaking
+
+- Themes need a new colour, `backgroundControl`, the fill under the selected option of a `SegmentedControl`. Make it one step further from the page colour than `backgroundOnPrimary`, so it shows on the track. `ATLAS_LIGHT` uses `#CCCCCC`. A theme without `backgroundControl` no longer type-checks.
+- `SegmentedControl` takes the selected value in `value` instead of a `selected` flag on each option, and `onChange` gets the value instead of the whole option. `label` is optional now, and `silenceWarning` is gone:
+
+  ```tsx
+  // 3.x
+  <SegmentedControl
+    label="Unit"
+    options={[
+      { label: "kg", value: "kg", selected: unit === "kg" },
+      { label: "lb", value: "lb", selected: unit === "lb" },
+    ]}
+    onChange={(option) => setUnit(option.value)}
+  />
+
+  // 4.0
+  <SegmentedControl
+    label="Unit"
+    options={[
+      { label: "kg", value: "kg" },
+      { label: "lb", value: "lb" },
+    ]}
+    value={unit}
+    onChange={setUnit}
+  />
+  ```
+
+  You use `FormSegmentedControl` the same way as before. Only its props type changed.
+
+### Changed
+
+- `SegmentedControl` looks different. The track is `backgroundOnPrimary`, the selected option sits on `backgroundControl` with its label in the theme's p1 weight, and the other labels are low contrast. The control no longer uses `primary`. When the choice changes, the fill slides across to the new option.
+
+### Added
+
+- New `SegmentedControl` props:
+  - `size`: `large` (the default, `baseSize` × 9 tall) or `small` (`baseSize` × 7, for a switch beside a title).
+  - `width`: `fill` (the default, the options share the width) or `fit` (the control is as wide as its labels).
+  - `surface="card"` puts the track on `backgroundPrimary`, for a control on a `backgroundOnPrimary` card.
+  - `fitLabels` shrinks a label that doesn't fit its option instead of cutting it off.
+  - `accessibilityLabel`, `onLayout`, and a `testID` and `accessibilityHint` on each option.
+- Screen readers announce the control as a tab list, and each option as a tab with its selected state.
+
 ## [4.0.0-beta.1] - 2026-12-13
 
 This is a beta. Install it with `npm install atlas-design-system@beta`; `latest` stays on 3.5.0 until 4.0.0 is out.
