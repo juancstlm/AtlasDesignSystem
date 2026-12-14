@@ -179,8 +179,8 @@ h2{font-size:15px;margin:0}
 .sw i{display:inline-block;width:10px;height:10px;border-radius:3px;box-shadow:0 0 0 1px rgba(128,128,128,.5)}
 .go{font:inherit;font-size:14px;font-weight:600;padding:8px 14px;border-radius:10px;border:0;background:var(--accent);color:#fff;cursor:pointer}
 code{font-size:11.5px}
-@media (max-width:1100px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.tiles.two{grid-template-columns:repeat(2,minmax(0,1fr))}.z{zoom:.46}}
-@media (max-width:700px){.z{zoom:.46}}
+@media (max-width:1100px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.tiles.two{grid-template-columns:repeat(2,minmax(0,1fr))}.z{zoom:.42}}
+@media (max-width:700px){.z{zoom:.42}}
 '''
 
 
