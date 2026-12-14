@@ -51,4 +51,42 @@ Contrast (WCAG) of the recommended set:
 
 ## Picks
 
-(pending)
+Rev. 1 (2026-12-14). Owner sent (verbatim): "One button board: go with all recommendations (1A 2A 3A 4A 5A), D1–D6 as listed." All five were the pre-recommended options, and none was changed.
+
+| Row | Decision |
+|---|---|
+| P1 | `Button` stays and absorbs PillButton. `PillButton` is removed (Breaking, beta.4). |
+| P2 | `primary` is `colors.primary` fill with a `foregroundOnPrimary` label. |
+| P3 | `secondary` is `backgroundControl` fill with a `foregroundPrimary` label. |
+| P4 | `destructive` is `backgroundControl` fill with a `secondaryNegative` label. |
+| P5 | `size`: `regular` height `baseSize`×11 (h3 label), `small` ×7 (p1 label). |
+| D1 | `plain` has no fill and a `foregroundPrimary` label. |
+| D2 | Disabled keeps its colours, at opacity 0.4. |
+| D3 | Radius is `borderRadius`. |
+| D4 | Pressed is opacity 0.6 with no animation. It has role `button`, `accessibilityState` disabled/busy, and the spinner takes `labelColor`. |
+| D5 | Released as beta.4, tests first. |
+| D6 | The OneRM swap is a later round. |
+
+API: `text`, `onPress`, `appearance?: 'primary'|'secondary'|'destructive'|'plain'` (default primary), `size?: 'regular'|'small'`, `disabled`, `loading`, `testID`, `containerStyle`, `accessibilityLabel`. Horizontal padding is `baseSize`×4.
+
+`useButtonStyles` turned out to be exported from the package index (`export *` in `Button/index.ts`); OneRM does not use it. Its signature changes, which is listed under Breaking in the CHANGELOG.
+
+## Tasks
+
+1. Port `PillButton.test.tsx` to `Button.test.tsx` and assert the picks (red first).
+2. Rewrite Button and its styles. Remove PillButton. The two Save footers go back to `Button`.
+3. Example: merge the two gallery pages into one Button page (every appearance × size × disabled × loading) and drop the PillButton route.
+4. CHANGELOG `[4.0.0-beta.4]` (Breaking: PillButton removed, with a rename map; Changed: Button look), README, then the gates.
+5. Simulator captures of the Button page in Light and Dark, reviewed.
+6. Version, merge and tag locally. No push and no publish.
+
+## As built
+
+Rev. 2 (2026-12-14): built as v4.0.0-beta.4.
+- `Button` is now on `Pressable`. Pressed state comes from Pressable's `pressed` style, with no animation.
+- `PillButton`, its gallery page and its route are removed. The two Save footers use `Button`. The example's Sheet page uses `secondary` where it had `quiet`.
+- Tests: `Button.test.tsx` was ported from PillButton's (64 cases, including the token sweep and a press test that drives the responder). The full suite is 259 tests.
+- Simulator captures were taken on iPhone Air iOS 27 in both themes: the Button page (top and scrolled) and the Weight and Stress sheets. The contact sheets are in `assets/one-button/shots/as-built-{light,dark}.jpg`.
+- Seen on the captures:
+  - In Dark, a disabled secondary or destructive button on the black page is a faint fill with a dim label. It is still distinct from the enabled one (D2 as decided).
+  - A small button that is loading shrinks to the spinner's width in a row, as PillButton did. This is open as a note.

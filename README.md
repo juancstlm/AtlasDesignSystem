@@ -74,6 +74,28 @@ export default function MyApp() {
 }
 ```
 
+## Button
+
+Atlas has a single button. Pick its look with `appearance` and its height with `size`:
+
+| `appearance` | Looks like | Use it for |
+|---|---|---|
+| `primary` (default) | The theme's accent colour with a contrasting label | The main action on a screen or in a sheet |
+| `secondary` | Grey control fill, accent-coloured label | Other actions, such as Back or Not now |
+| `destructive` | Grey control fill, red label | Actions that delete something |
+| `plain` | Accent-coloured label with no fill | Cancel, or a link-like action |
+
+`size="regular"` (default) is 55 pt tall, for page and sheet actions. `size="small"` is 35 pt, for a button next to a title. A disabled button keeps its colours and fades. `loading` shows a spinner in place of the label.
+
+```tsx
+<View style={{ flexDirection: "row", gap: 12 }}>
+  <Button appearance="secondary" text="Not now" onPress={onSkip} containerStyle={{ flex: 1 }} />
+  <Button text="Continue" onPress={onContinue} containerStyle={{ flex: 1 }} />
+</View>
+```
+
+A button stretches to the width of its column. Give buttons `{ flex: 1 }` in `containerStyle` to share a row.
+
 ## Sheet
 
 `Sheet` is the platform's own sheet. On iOS 26 and later it floats with the system's glass background. On iOS 18 to 25 and on Android it is the docked system sheet in your theme's `backgroundPrimary`.
@@ -81,7 +103,7 @@ export default function MyApp() {
 ```tsx
 import { useState } from "react";
 import { View } from "react-native";
-import { OptionCardGroup, PillButton, Sheet } from "atlas-design-system";
+import { Button, OptionCardGroup, Sheet } from "atlas-design-system";
 
 function StressSheet({ open, setOpen }: { open: boolean; setOpen: (open: boolean) => void }) {
   const [level, setLevel] = useState("low");
@@ -92,8 +114,8 @@ function StressSheet({ open, setOpen }: { open: boolean; setOpen: (open: boolean
       title="What's your stress level?"
       footer={
         <View style={{ flexDirection: "row" }}>
-          <PillButton appearance="plain" text="Cancel" onPress={() => setOpen(false)} containerStyle={{ flex: 1 }} />
-          <PillButton text="Save" onPress={() => setOpen(false)} containerStyle={{ flex: 1 }} />
+          <Button appearance="plain" text="Cancel" onPress={() => setOpen(false)} containerStyle={{ flex: 1 }} />
+          <Button text="Save" onPress={() => setOpen(false)} containerStyle={{ flex: 1 }} />
         </View>
       }
     >
@@ -131,7 +153,7 @@ Setting `open` to `false` from your code still closes the sheet while `preventDi
 ```tsx
 import { useState } from "react";
 import { Alert } from "react-native";
-import { PillButton, Sheet, TextInput } from "atlas-design-system";
+import { Button, Sheet, TextInput } from "atlas-design-system";
 
 function NotesSheet({ open, setOpen, notes, onSave }: {
   open: boolean;
@@ -159,7 +181,7 @@ function NotesSheet({ open, setOpen, notes, onSave }: {
           { text: "Discard", style: "destructive", onPress: close },
         ])
       }
-      footer={<PillButton text="Save" onPress={() => { onSave(draft); setOpen(false); }} />}
+      footer={<Button text="Save" onPress={() => { onSave(draft); setOpen(false); }} />}
     >
       <TextInput label="Notes" value={draft} onChangeText={setDraft} multiline />
     </Sheet>
@@ -176,7 +198,7 @@ The guard works on iOS only. On Android, `react-native-screens` does not support
 ```tsx
 import { useState } from "react";
 import { View } from "react-native";
-import { PillButton, PlainTextInput, Sheet } from "atlas-design-system";
+import { Button, PlainTextInput, Sheet } from "atlas-design-system";
 
 function RenameSheet({ open, setOpen, name, takenNames, onRename }: {
   open: boolean;
@@ -196,8 +218,8 @@ function RenameSheet({ open, setOpen, name, takenNames, onRename }: {
       title="Rename workout"
       footer={
         <View style={{ flexDirection: "row" }}>
-          <PillButton appearance="plain" text="Cancel" onPress={() => setOpen(false)} containerStyle={{ flex: 1 }} />
-          <PillButton
+          <Button appearance="plain" text="Cancel" onPress={() => setOpen(false)} containerStyle={{ flex: 1 }} />
+          <Button
             text="Save"
             disabled={!trimmed || taken}
             onPress={() => { onRename(trimmed); setOpen(false); }}

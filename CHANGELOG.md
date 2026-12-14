@@ -7,6 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.0.0-beta.4] - 2026-12-14
+
+This is a beta. Install it with `npm install atlas-design-system@beta`; `latest` stays on 3.5.0 until 4.0.0 is out.
+
+### Breaking
+
+- `PillButton` is gone. `Button` now has the sizes and looks PillButton had. To move over, rename the component and its appearances:
+
+  | PillButton | Button |
+  |---|---|
+  | `<PillButton …>` | `<Button …>` |
+  | `appearance="filled"` (the default) | `appearance="primary"` (the default) |
+  | `appearance="quiet"` | `appearance="secondary"` |
+  | `appearance="plain"` | `appearance="plain"` |
+  | `PillButtonAppearance`, `PillButtonSize`, `PillButtonProps` | `ButtonAppearance`, `ButtonSize`, `ButtonProps` |
+
+  `size`, `loading`, `disabled`, `containerStyle`, `testID` and `accessibilityLabel` work the same way.
+- `useButtonStyles` takes `(appearance, size, disabled)` and returns `containerStyle`, `pressedStyle`, `labelStyle` and `labelColor`. The old `themeOverride` argument is gone.
+
+### Added
+
+- `Button` takes `size="small"` for a 35 pt button that sits next to a title, and `appearance="plain"` for a text-only button in the accent colour.
+- `Button` has the button accessibility role, reports when it is disabled or busy, and accepts an `accessibilityLabel`.
+
+### Changed
+
+- `Button` looks different in every app that uses it:
+  - It is 55 pt tall instead of about 42.
+  - `secondary` is a grey control fill with an accent-coloured label. Before, it was a mid-grey fill with a white label, which was hard to read in dark themes.
+  - `destructive` is the same grey fill with a red label. Before, it was filled red.
+  - A disabled button keeps its colours and fades to 40 % opacity. Before, every disabled button turned pale blue, the same as a disabled primary.
+  - A pressed button dims at once instead of fading.
+- The Save buttons in the `CheckboxOptionInput` and `DateTimeInput` sheets are primary `Button`s, so they take the theme's accent colour instead of black or white.
+
 ## [4.0.0-beta.3] - 2026-12-13
 
 This is a beta. Install it with `npm install atlas-design-system@beta`; `latest` stays on 3.5.0 until 4.0.0 is out.
