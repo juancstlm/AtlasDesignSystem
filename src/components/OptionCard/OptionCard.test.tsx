@@ -92,9 +92,20 @@ describe("OptionCard look", () => {
     expect(labelStyle().fontSize).toBe(THEME.typography.h3.fontSize);
   });
 
-  it("disabled and unselected: the indicator dims to backgroundOnPrimary", async () => {
+  // Owner pick 2A: a disabled option keeps its own colours and the whole
+  // option fades, like a disabled Button. The ring used to take the card fill
+  // and vanished on the light page.
+  it("disabled: keeps its colours and the whole option fades", async () => {
+    await renderCard();
+    const enabled = flat("card");
+    const ring = flat("card-indicator").borderColor;
+    expect(enabled.opacity === undefined || enabled.opacity === 1).toBe(true);
     await renderCard({ disabled: true });
-    expect(flat("card-indicator").borderColor).toBe(c.backgroundOnPrimary);
+    const faded = flat("card").opacity as number;
+    expect(faded).toBeGreaterThan(0);
+    expect(faded).toBeLessThan(1);
+    expect(flat("card-indicator").borderColor).toBe(ring);
+    expect(flat("card").borderColor).toBe(enabled.borderColor);
     await renderCard({ disabled: true, selected: true });
     expect(flat("card-indicator").borderColor).toBe(c.primary);
   });

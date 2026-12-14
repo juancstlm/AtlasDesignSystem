@@ -46,6 +46,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - A disabled button keeps its colours and fades to 40 % opacity. Before, every disabled button turned pale blue, the same as a disabled primary.
   - A pressed button dims at once instead of fading.
 - The Save buttons in the `CheckboxOptionInput` and `DateTimeInput` sheets are primary `Button`s, so they take the theme's accent colour instead of black or white.
+- `ATLAS_LIGHT`'s page is white and its cards are grey, a step darker than the page, with controls one step darker again. Before, cards were white on a grey page. The new values are `backgroundPrimary` `#FFFFFF`, `backgroundOnPrimary` `#F2F2F7` and `backgroundControl` `#DEDEE3`. `secondaryWarning` is a little darker (`#9E5E00`), so warning text still reaches 4.5:1 on the grey cards. Text fields, switch rows, segment tracks and other card-coloured parts turn grey on the white page. `ATLAS_DARK` is unchanged.
+- A disabled `OptionCard` keeps its colours and the whole option fades, the same as a disabled `Button`. Before, only its ring or box changed, to the card colour, which made it almost invisible on a light page. The option cards in the picker sheets, `RadioOptionItem` and `CheckboxOptionItem` all draw a disabled option this way.
 - `RadioOptionItem` and `CheckboxOptionItem` look like the options in the picker sheets: a grey border that takes the accent colour when selected, the title with a subtitle under it, and the ring or checkbox on the right. They used to be plain rows with the indicator on the left. Their props have the same names. Leave space between items in a list (`OptionCardGroup` uses `baseSize` × 2).
 
 ### Deprecated

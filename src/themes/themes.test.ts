@@ -48,6 +48,19 @@ describe.each(THEMES)("%s", (_name, theme, dark) => {
     expect(theme.keyboardAppearance).toBe(dark ? "dark" : "light");
   });
 
+  it("draws cards darker than the page in Light, lighter in Dark (owner's rule)", () => {
+    const card = luminance(c.backgroundOnPrimary);
+    const page = luminance(c.backgroundPrimary);
+    const control = luminance(c.backgroundControl);
+    if (dark) {
+      expect(card).toBeGreaterThan(page);
+      expect(control).toBeGreaterThan(card);
+    } else {
+      expect(card).toBeLessThan(page);
+      expect(control).toBeLessThan(card);
+    }
+  });
+
   it("stacks its fills page, card, control, each standing off the one under it", () => {
     expect(contrast(c.backgroundOnPrimary, c.backgroundPrimary)).toBeGreaterThan(1.05);
     expect(contrast(c.backgroundControl, c.backgroundOnPrimary)).toBeGreaterThan(1.2);
@@ -74,6 +87,7 @@ describe.each(THEMES)("%s", (_name, theme, dark) => {
         c.foregroundNegative,
         c.secondaryPositive,
         c.secondaryNegative,
+        c.secondaryWarning,
       ]) {
         expect(contrast(text, fill)).toBeGreaterThanOrEqual(4.5);
       }
