@@ -1,7 +1,5 @@
 import { createContext, useContext } from "react";
-import { ATLAS_LIGHT } from "atlas-design-system";
-
-import { CustomDarkTheme } from "./CustomDarkTheme";
+import { ATLAS_DARK, ATLAS_LIGHT } from "atlas-design-system";
 
 type ThemeIdContextType = {
   id: "light" | "dark";
@@ -21,5 +19,5 @@ export const useThemeId = () => {
 };
 
 export const getThemeFromId = (id: "light" | "dark") => {
-  return id === "light" ? ATLAS_LIGHT : CustomDarkTheme;
+  return id === "light" ? ATLAS_LIGHT : ATLAS_DARK;
 };
