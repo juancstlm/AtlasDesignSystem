@@ -24,6 +24,7 @@ export default function RadioOptionGallery() {
             label: "Red",
             value: "red",
             selected: selection === "red",
+            description: "With a subtitle",
           }}
           onPress={setSelection}
         />
