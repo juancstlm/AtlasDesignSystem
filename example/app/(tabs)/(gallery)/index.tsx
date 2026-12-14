@@ -41,6 +41,12 @@ export default function Index() {
       />
       <NavigationListRow
         onPress={() => {
+          router.navigate("/checkboxOptionGallery");
+        }}
+        label="Checkbox Option"
+      />
+      <NavigationListRow
+        onPress={() => {
           router.navigate("/radioOptionInputGallery");
         }}
         label="Radio Option Input"

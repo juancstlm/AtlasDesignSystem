@@ -1,70 +1,46 @@
-import { useCallback } from "react";
-import { Pressable, View, StyleSheet } from "react-native";
+import React from "react";
+import { StyleProp, ViewStyle } from "react-native";
 
-import { useThemedStyle } from "../../hooks";
 import { Option } from "../SelectInput/types";
-import { Text } from "../Text";
+import { OptionCard } from "../OptionCard";
+
 export type CheckboxOptionItemProps<T> = {
+  /** `label` is the title, `description` the subtitle under it. */
   option: Option<T>;
   disabled?: boolean;
   onPress?: (value: T) => void;
+  /** Drawn in place of the title and subtitle (a swatch, a pill). */
   renderItem?: (option: Option<T>) => React.ReactNode;
+  testID?: string;
+  containerStyle?: StyleProp<ViewStyle>;
 };
+
+/**
+ * One checkbox option on its own: the bordered option the Checkbox picker
+ * sheet lists (grey border, the accent when checked, a title and a subtitle,
+ * the checkbox on the right). It is `OptionCard`'s checkbox; a list of them is
+ * laid out by the caller, or by `OptionCardGroup variant="checkbox"`.
+ */
 export default function CheckboxOptionItem<T>({
   option,
   onPress,
   renderItem,
   disabled,
+  testID,
+  containerStyle,
 }: CheckboxOptionItemProps<T>) {
-  const { label, selected } = option;
-  const styles = useStyles(selected).styles;
-
   return (
-    <Pressable
-      onPress={() => onPress?.(option.value)}
-      style={styles.itemContainer}
-      disabled={disabled}
+    <OptionCard
+      testID={testID}
+      variant="checkbox"
+      label={option.label}
+      description={option.description}
+      selected={option.selected}
+      disabled={disabled || option.disabled}
+      onPress={onPress ? () => onPress(option.value) : undefined}
+      containerStyle={containerStyle}
     >
-      <View style={styles.itemContent}>
-        <View style={styles.checkboxContainer}>
-          {selected && <View style={styles.checkbox} />}
-        </View>
-        {!renderItem && <Text>{label}</Text>}
-        {renderItem && renderItem(option)}
-      </View>
-    </Pressable>
+      {renderItem?.(option)}
+    </OptionCard>
   );
 }
-
-const useStyles = (selected: boolean) =>
-  useThemedStyle(
-    useCallback(
-      (t) =>
-        StyleSheet.create({
-          itemContainer: {
-            paddingVertical: t.size.baseSize * 2,
-            paddingHorizontal: t.size.baseSize * 4,
-          },
-          itemContent: {
-            flexDirection: "row",
-            alignItems: "center",
-            gap: t.size.baseSize * 2,
-          },
-          checkboxContainer: {
-            width: t.size.baseSize * 4,
-            height: t.size.baseSize * 4,
-            borderRadius: t.size.baseSize * 1,
-            borderWidth: t.size.baseSize / 2,
-            borderColor: selected ? t.colors.primary : t.colors.border,
-            justifyContent: "center",
-            alignItems: "center",
-          },
-          checkbox: {
-            width: t.size.baseSize * 2,
-            height: t.size.baseSize * 2,
-            backgroundColor: selected ? t.colors.primary : undefined,
-          },
-        }),
-      [selected]
-    )
-  );

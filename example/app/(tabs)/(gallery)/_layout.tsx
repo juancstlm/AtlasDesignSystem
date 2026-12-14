@@ -30,6 +30,10 @@ export default function GalleryLayout() {
         options={{ title: "Radio Option" }}
       />
       <Stack.Screen
+        name="checkboxOptionGallery"
+        options={{ title: "Checkbox Option" }}
+      />
+      <Stack.Screen
         name="radioOptionInputGallery"
         options={{ title: "Radio Option Input" }}
       />
