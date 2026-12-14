@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.0.0-beta.3] - 2026-12-14
+
+This is a beta. Install it with `npm install atlas-design-system@beta`; `latest` stays on 3.5.0 until 4.0.0 is out.
+
+4.0.0-beta.1 and 4.0.0-beta.2 were never published to npm. Their changes, listed under them below, are also in this release.
+
 ### Breaking
 
 - `SelectInput`, `RadioOptionInput` and `CheckboxOptionInput` no longer save when the user taps an option. A tap selects the option, and `onChange` is called when the user taps Save. Cancel, swiping the sheet down and tapping above it close the sheet and drop the pick. The sheet opens on the saved option again next time.
@@ -27,6 +33,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `ATLAS_DARK`, a dark theme: a black page, dark grey cards, lighter grey controls and a blue accent.
+- `ATLAS_TYPOGRAPHY`, the type scale both themes share, for a custom theme that wants the same text sizes.
+- `FontWeights` accepts `"600"` (semibold).
 - `Sheet` takes `onSave`. With it, the sheet puts Cancel and Save at the bottom. Save calls `onSave`, then closes the sheet. Cancel closes it without saving. A `footer` replaces both buttons.
 - `AtlasLabelsContext` sets the words on those buttons. They are "Cancel" and "Save" in English unless your app provides its own, once, at its root.
 - Options for `SelectInput`, `RadioOptionInput` and `CheckboxOptionInput` take an optional `description`, which shows under the label, and `disabled`, which fades the option and makes it unselectable.
@@ -38,6 +47,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `ATLAS_LIGHT` has a new look to match `ATLAS_DARK`. Apps that use it will look different:
+  - The page is white (`#FFFFFF`) and cards are grey (`#F2F2F7`), a step darker than the page. Controls are one step darker again (`#DEDEE3`). Text fields, switch rows and segment tracks are grey on the white page.
+  - The accent is blue (`#0071E3`) instead of green. Green and red now mean only success and errors.
+  - Corners are 16 pt instead of 10.
+  - Text uses the system font with sizes close to iOS's text styles: large titles are 34 pt, body labels 15 pt semibold, and small text 13 pt regular instead of 12 pt at weight 200.
+  - Secondary text is darker (`#6C6C70`), so it passes the 4.5:1 contrast level on the page and on cards. Warning text (`#9E5E00`) does too.
 - The sheets of `SelectInput`, `RadioOptionInput` and `CheckboxOptionInput` list their options as option cards, the same ones `OptionCardGroup` draws. `SelectInput` and `RadioOptionInput` use radio cards, and `CheckboxOptionInput` uses checkbox cards. Before, each of the three drew its own kind of row.
 - `Button` looks different in every app that uses it:
   - It is 55 pt tall instead of about 42.
@@ -46,7 +61,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - A disabled button keeps its colours and fades to 40 % opacity. Before, every disabled button turned pale blue, the same as a disabled primary.
   - A pressed button dims at once instead of fading.
 - The Save buttons in the `CheckboxOptionInput` and `DateTimeInput` sheets are primary `Button`s, so they take the theme's accent colour instead of black or white.
-- `ATLAS_LIGHT`'s page is white and its cards are grey, a step darker than the page, with controls one step darker again. Before, cards were white on a grey page. The new values are `backgroundPrimary` `#FFFFFF`, `backgroundOnPrimary` `#F2F2F7` and `backgroundControl` `#DEDEE3`. `secondaryWarning` is a little darker (`#9E5E00`), so warning text still reaches 4.5:1 on the grey cards. Text fields, switch rows, segment tracks and other card-coloured parts turn grey on the white page. `ATLAS_DARK` is unchanged.
 - A disabled `OptionCard` keeps its colours and the whole option fades, the same as a disabled `Button`. Before, only its ring or box changed, to the card colour, which made it almost invisible on a light page. The option cards in the picker sheets, `RadioOptionItem` and `CheckboxOptionItem` all draw a disabled option this way.
 - `OptionCard` animates between its states with the same 150 ms timing as the text field's border and the chevron (`DEFAULT_TIMING_CONFIG`). When an option is selected, its border, title and ring fade to the accent colours and the dot grows in. When a checkbox is checked, the box fills and the check grows in. A disabled option fades. On first render the option shows its state without animating, and nothing animates when Reduce Motion is on. The dot and check are now always rendered, hidden at scale 0 until the option is selected, so a test that looked for them to be missing must check their scale instead.
 - `RadioOptionItem` and `CheckboxOptionItem` look like the options in the picker sheets: a grey border that takes the accent colour when selected, the title with a subtitle under it, and the ring or checkbox on the right. They used to be plain rows with the indicator on the left. Their props have the same names. Leave space between items in a list (`OptionCardGroup` uses `baseSize` × 2).
@@ -71,25 +85,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ```
 
   For a checkbox, add `variant="checkbox"`. Content you drew with `renderItem` goes inside `<OptionCard>…</OptionCard>` as children. For a list of options, use `OptionCardGroup`, which also keeps track of which ones are selected.
-
-## [4.0.0-beta.3] - 2026-12-13
-
-This is a beta. Install it with `npm install atlas-design-system@beta`; `latest` stays on 3.5.0 until 4.0.0 is out.
-
-### Added
-
-- `ATLAS_DARK`, a dark theme: a black page, dark grey cards, lighter grey controls and a blue accent.
-- `ATLAS_TYPOGRAPHY`, the type scale both themes share, for a custom theme that wants the same text sizes.
-- `FontWeights` accepts `"600"` (semibold).
-
-### Changed
-
-- `ATLAS_LIGHT` has a new look to match `ATLAS_DARK`. Apps that use it will look different:
-  - The page is light grey (`#F2F2F7`), cards are white and controls are grey.
-  - The accent is blue (`#0071E3`) instead of green. Green and red now mean only success and errors.
-  - Corners are 16 pt instead of 10.
-  - Text uses the system font with sizes close to iOS's text styles: large titles are 34 pt, body labels 15 pt semibold, and small text 13 pt regular instead of 12 pt at weight 200.
-  - Secondary text is darker (`#6C6C70`), so it passes the 4.5:1 contrast level on the page and on cards.
 
 ## [4.0.0-beta.2] - 2026-12-13
 
