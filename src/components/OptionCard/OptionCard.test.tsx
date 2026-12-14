@@ -73,17 +73,21 @@ describe("OptionCard look", () => {
     await renderCard({ selected: true });
     const card = flat("card");
     expect(card.minHeight).toBe(size.baseSize * 11);
-    expect(card.borderRadius).toBe(borderRadius * 3);
+    // The theme's corner radius as is, like Button and TextInput.
+    expect(card.borderRadius).toBe(borderRadius);
     expect(card.borderWidth).toBe(THEME.borderWidth / 2);
     expect(card.paddingVertical).toBe(size.baseSize * 3);
     expect(card.paddingHorizontal).toBe(size.baseSize * 4);
+    // Ring and dot as RadioOptionItem draws them: circles from their own size.
     const ring = flat("card-indicator");
-    expect(ring.width).toBe(size.baseSize * 5);
-    expect(ring.height).toBe(size.baseSize * 5);
+    expect(ring.width).toBe(size.baseSize * 4);
+    expect(ring.height).toBe(size.baseSize * 4);
+    expect(ring.borderRadius).toBe(size.baseSize * 2);
     expect(ring.borderWidth).toBe(THEME.borderWidth);
     const dot = flat("card-dot");
-    expect(dot.width).toBe(size.baseSize * 3);
-    expect(dot.height).toBe(size.baseSize * 3);
+    expect(dot.width).toBe(size.baseSize * 2);
+    expect(dot.height).toBe(size.baseSize * 2);
+    expect(dot.borderRadius).toBe(size.baseSize);
     expect(labelStyle().fontSize).toBe(THEME.typography.h3.fontSize);
   });
 
@@ -108,8 +112,9 @@ describe("OptionCard look", () => {
     const box = flat("card-indicator");
     expect(box.borderColor).toBe(c.foregroundLowContrast);
     expect(box.backgroundColor).toBeUndefined();
-    expect(box.width).toBe(size.baseSize * 5);
-    expect(box.borderRadius).toBe(borderRadius * 0.5);
+    expect(box.width).toBe(size.baseSize * 4);
+    // As CheckboxOptionItem: baseSize corners on a baseSize × 4 box.
+    expect(box.borderRadius).toBe(size.baseSize);
     expect(screen.queryByTestId("card-check")).toBeNull();
   });
 
@@ -167,8 +172,10 @@ describe("OptionCard press", () => {
 });
 
 // D6: theme tokens only. Reads every style the component renders and fails
-// on any colour that isn't a theme token, any radius that isn't
-// borderRadius × n (n in halves: the checkbox is borderRadius × 0.5), and any
+// on any colour that isn't a theme token, any radius other than
+// the theme's borderRadius as is, or (indicators, as RadioOptionItem and
+// CheckboxOptionItem draw them) a baseSize multiple no larger than half the
+// element's own width; and any
 // size that isn't baseSize × n or from borderWidth.
 type JsonNode = { type: string; props: Record<string, unknown>; children: (JsonNode | string)[] | null };
 
@@ -195,7 +202,13 @@ const sweepD6 = (theme: AtlasTheme, tree: unknown) => {
       if (COLOUR_KEYS.test(key)) {
         if (!allowedColours.has(value as string)) violations.push(where);
       } else if (RADIUS_KEYS.test(key)) {
-        if (typeof value !== "number" || !isMultiple(value, theme.borderRadius / 2))
+        const width = (style as { width?: unknown }).width;
+        const indicator =
+          typeof value === "number" &&
+          typeof width === "number" &&
+          isMultiple(value, theme.size.baseSize) &&
+          value <= width / 2;
+        if (value !== theme.borderRadius && !indicator)
           violations.push(where);
       } else if (WIDTH_KEYS.test(key)) {
         if (value !== theme.borderWidth && value !== theme.borderWidth / 2)

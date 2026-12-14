@@ -179,8 +179,10 @@ describe("OptionCardGroup checkbox", () => {
 });
 
 // D6: theme tokens only. Reads every style the component renders and fails
-// on any colour that isn't a theme token, any radius that isn't
-// borderRadius × n (n in halves: the checkbox is borderRadius × 0.5), and any
+// on any colour that isn't a theme token, any radius other than
+// the theme's borderRadius as is, or (indicators, as RadioOptionItem and
+// CheckboxOptionItem draw them) a baseSize multiple no larger than half the
+// element's own width; and any
 // size that isn't baseSize × n or from borderWidth.
 type JsonNode = { type: string; props: Record<string, unknown>; children: (JsonNode | string)[] | null };
 
@@ -207,7 +209,13 @@ const sweepD6 = (theme: AtlasTheme, tree: unknown) => {
       if (COLOUR_KEYS.test(key)) {
         if (!allowedColours.has(value as string)) violations.push(where);
       } else if (RADIUS_KEYS.test(key)) {
-        if (typeof value !== "number" || !isMultiple(value, theme.borderRadius / 2))
+        const width = (style as { width?: unknown }).width;
+        const indicator =
+          typeof value === "number" &&
+          typeof width === "number" &&
+          isMultiple(value, theme.size.baseSize) &&
+          value <= width / 2;
+        if (value !== theme.borderRadius && !indicator)
           violations.push(where);
       } else if (WIDTH_KEYS.test(key)) {
         if (value !== theme.borderWidth && value !== theme.borderWidth / 2)

@@ -69,7 +69,7 @@ const OptionCard = ({
           <IonIcons
             testID={testID ? `${testID}-check` : undefined}
             name="checkmark"
-            size={theme.size.baseSize * 4}
+            size={theme.size.baseSize * 3}
             color={theme.colors.backgroundPrimary}
           />
         )}
@@ -80,10 +80,10 @@ const OptionCard = ({
 
 export default OptionCard;
 
-// Theme tokens only (plan D6). The ring and the dot are round because their
-// radius, `borderRadius` × 3, is more than half their size in the default
-// theme and React Native clamps it to a circle; a theme with square corners
-// gets square indicators. Never `size / 2`.
+// Theme tokens only (plan D6). The card takes the theme's `borderRadius` as
+// is, like Button and TextInput. The ring, dot and box are drawn the way
+// RadioOptionItem and CheckboxOptionItem draw theirs: sizes from `baseSize`,
+// the ring and dot round at half their own size.
 const useStyles = () =>
   useThemedStyle(
     useCallback(
@@ -91,7 +91,7 @@ const useStyles = () =>
         StyleSheet.create({
           card: {
             minHeight: t.size.baseSize * 11,
-            borderRadius: t.borderRadius * 3,
+            borderRadius: t.borderRadius,
             borderWidth: t.borderWidth / 2,
             // Grey, so an unselected card still shows its edge on a black or glass sheet.
             borderColor: t.colors.border,
@@ -114,18 +114,18 @@ const useStyles = () =>
             color: t.colors.foregroundHighContrast,
           },
           ring: {
-            width: t.size.baseSize * 5,
-            height: t.size.baseSize * 5,
-            borderRadius: t.borderRadius * 3,
+            width: t.size.baseSize * 4,
+            height: t.size.baseSize * 4,
+            borderRadius: t.size.baseSize * 2,
             borderWidth: t.borderWidth,
             borderColor: t.colors.foregroundLowContrast,
             alignItems: "center",
             justifyContent: "center",
           },
           box: {
-            width: t.size.baseSize * 5,
-            height: t.size.baseSize * 5,
-            borderRadius: t.borderRadius * 0.5,
+            width: t.size.baseSize * 4,
+            height: t.size.baseSize * 4,
+            borderRadius: t.size.baseSize,
             borderWidth: t.borderWidth,
             borderColor: t.colors.foregroundLowContrast,
             alignItems: "center",
@@ -141,9 +141,9 @@ const useStyles = () =>
             backgroundColor: t.colors.primary,
           },
           dot: {
-            width: t.size.baseSize * 3,
-            height: t.size.baseSize * 3,
-            borderRadius: t.borderRadius * 3,
+            width: t.size.baseSize * 2,
+            height: t.size.baseSize * 2,
+            borderRadius: t.size.baseSize,
             backgroundColor: t.colors.primary,
           },
         }),

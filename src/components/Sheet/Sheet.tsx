@@ -212,9 +212,10 @@ const Sheet = ({
       onNativeDismiss={onNativeDismiss}
       onDidDisappear={onDidDisappear}
       nativeContainerStyle={nativeContainerStyle}
-      // iOS corners stay the system's (concentric on 26+).
+      // iOS corners stay the system's (concentric on 26+); Android takes the
+      // theme's corner radius as is.
       preferredCornerRadius={
-        Platform.OS === "android" ? theme.borderRadius * 3 : undefined
+        Platform.OS === "android" ? theme.borderRadius : undefined
       }
     >
       {showContent && (

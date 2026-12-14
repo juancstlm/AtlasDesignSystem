@@ -295,14 +295,14 @@ describe("Sheet", () => {
       });
     });
 
-    it("paints the container backgroundPrimary on Android with borderRadius×3 corners", async () => {
+    it("paints the container backgroundPrimary on Android with the theme's borderRadius corners", async () => {
       await onAndroid(async () => {
         await renderSheet();
         expect(formSheet().props.nativeContainerStyle).toEqual({
           backgroundColor: ATLAS_LIGHT.colors.backgroundPrimary,
         });
         expect(formSheet().props.preferredCornerRadius).toBe(
-          ATLAS_LIGHT.borderRadius * 3
+          ATLAS_LIGHT.borderRadius
         );
       });
     });
@@ -493,7 +493,8 @@ describe("Sheet", () => {
           expect([key, themeColors.has(value as string)]).toEqual([key, true]);
         }
         for (const [key, value] of radii) {
-          expect([key, (value as number) % 13]).toEqual([key, 0]);
+          // The theme's corner radius as is: never multiplied.
+          expect([key, value]).toEqual([key, 13]);
         }
         for (const [key, value] of spacing) {
           expect([key, (value as number) % 7]).toEqual([key, 0]);

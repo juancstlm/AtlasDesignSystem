@@ -389,7 +389,7 @@ const useStyles = () =>
           grow: { flex: 1 },
           well: {
             minHeight: t.size.baseSize * 18,
-            borderRadius: t.borderRadius * 3,
+            borderRadius: t.borderRadius,
             borderWidth: t.borderWidth / 2,
             // The same grey edge as an unselected OptionCard (plan D12).
             borderColor: t.colors.border,

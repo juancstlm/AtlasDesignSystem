@@ -100,21 +100,21 @@ describe("PillButton colours", () => {
 });
 
 describe("PillButton sizes", () => {
-  it("regular (default): height baseSize×11, radius borderRadius×3, h3 label", async () => {
+  it("regular (default): height baseSize×11, the theme's borderRadius, h3 label", async () => {
     await renderPill();
     const style = containerStyle();
     expect(style.height).toBe(size.baseSize * 11);
-    expect(style.borderRadius).toBe(borderRadius * 3);
+    expect(style.borderRadius).toBe(borderRadius);
     expect(style.paddingHorizontal).toBe(size.baseSize * 4);
     expect(labelStyle().fontSize).toBe(THEME.typography.h3.fontSize);
     expect(labelStyle().lineHeight).toBe(THEME.typography.h3.lineHeight);
   });
 
-  it("small: height baseSize×7, radius borderRadius×2, p1 label", async () => {
+  it("small: height baseSize×7, the theme's borderRadius, p1 label", async () => {
     await renderPill({ size: "small" });
     const style = containerStyle();
     expect(style.height).toBe(size.baseSize * 7);
-    expect(style.borderRadius).toBe(borderRadius * 2);
+    expect(style.borderRadius).toBe(borderRadius);
     expect(style.paddingHorizontal).toBe(size.baseSize * 4);
     expect(labelStyle().fontSize).toBe(THEME.typography.p1.fontSize);
     expect(labelStyle().lineHeight).toBe(THEME.typography.p1.lineHeight);
@@ -194,8 +194,10 @@ describe("PillButton loading", () => {
 });
 
 // D6: theme tokens only. Reads every style the component renders and fails
-// on any colour that isn't a theme token, any radius that isn't
-// borderRadius × n (n in halves: the checkbox is borderRadius × 0.5), and any
+// on any colour that isn't a theme token, any radius other than
+// the theme's borderRadius as is, or (indicators, as RadioOptionItem and
+// CheckboxOptionItem draw them) a baseSize multiple no larger than half the
+// element's own width; and any
 // size that isn't baseSize × n or from borderWidth.
 type JsonNode = { type: string; props: Record<string, unknown>; children: (JsonNode | string)[] | null };
 
@@ -222,7 +224,13 @@ const sweepD6 = (theme: AtlasTheme, tree: unknown) => {
       if (COLOUR_KEYS.test(key)) {
         if (!allowedColours.has(value as string)) violations.push(where);
       } else if (RADIUS_KEYS.test(key)) {
-        if (typeof value !== "number" || !isMultiple(value, theme.borderRadius / 2))
+        const width = (style as { width?: unknown }).width;
+        const indicator =
+          typeof value === "number" &&
+          typeof width === "number" &&
+          isMultiple(value, theme.size.baseSize) &&
+          value <= width / 2;
+        if (value !== theme.borderRadius && !indicator)
           violations.push(where);
       } else if (WIDTH_KEYS.test(key)) {
         if (value !== theme.borderWidth && value !== theme.borderWidth / 2)

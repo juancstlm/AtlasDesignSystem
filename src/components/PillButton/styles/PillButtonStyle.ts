@@ -5,8 +5,7 @@ import { useThemedStyle } from "../../../hooks";
 import { PillButtonAppearance, PillButtonSize } from "../types";
 
 // Theme tokens only (plan D6): colours from `theme.colors`, sizes from
-// `baseSize`, radii from `borderRadius`. The radius is a `borderRadius`
-// multiple, not half the height, so it follows the theme's corner style.
+// `baseSize`, and the theme's `borderRadius` as is, like Button and TextInput.
 
 /**
  * A disabled pill keeps its own colours and fades, so filled, quiet and plain
@@ -30,11 +29,11 @@ export const usePillButtonStyles = (
           },
           regular: {
             height: t.size.baseSize * 11,
-            borderRadius: t.borderRadius * 3,
+            borderRadius: t.borderRadius,
           },
           small: {
             height: t.size.baseSize * 7,
-            borderRadius: t.borderRadius * 2,
+            borderRadius: t.borderRadius,
           },
           filled: {
             backgroundColor: t.colors.foregroundHighContrast,
