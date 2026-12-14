@@ -14,7 +14,7 @@ import { Text } from "../Text";
 import { Chevron } from "../Chevron";
 import { MenuItemDescription } from "../MenuItemDescription";
 import { CheckboxOptionItem } from "../CheckboxOptionItem";
-import { PillButton } from "../PillButton";
+import { Button } from "../Button";
 
 export type CheckboxOptionInputProps<T> = {
   caption?: string;
@@ -95,7 +95,7 @@ function CheckboxOptionInput<T>({
         title={label}
         open={sheetOpen}
         setOpen={setSheetOpen}
-        footer={<PillButton text="Save" onPress={handleSave} />}
+        footer={<Button text="Save" onPress={handleSave} />}
       >
         {options.map((option) => {
           return renderOption ? (
