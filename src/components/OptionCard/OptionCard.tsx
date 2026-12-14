@@ -21,6 +21,7 @@ const OptionCard = ({
   disabled = false,
   testID,
   containerStyle,
+  children,
 }: OptionCardProps) => {
   const { styles, theme } = useStyles();
   const isRadio = variant === "radio";
@@ -38,16 +39,20 @@ const OptionCard = ({
       style={[styles.card, selected && styles.cardSelected, containerStyle]}
     >
       <View style={styles.text}>
-        <Text
-          category="h3"
-          style={selected ? styles.labelSelected : styles.label}
-        >
-          {label}
-        </Text>
-        {!!description && (
-          <Text category="p1" contrast="low">
-            {description}
-          </Text>
+        {children ?? (
+          <>
+            <Text
+              category="h3"
+              style={selected ? styles.labelSelected : styles.label}
+            >
+              {label}
+            </Text>
+            {!!description && (
+              <Text category="p1" contrast="low">
+                {description}
+              </Text>
+            )}
+          </>
         )}
       </View>
       <View

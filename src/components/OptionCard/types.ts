@@ -14,6 +14,11 @@ export type OptionCardProps = {
   disabled?: boolean;
   testID?: string;
   containerStyle?: StyleProp<ViewStyle>;
+  /**
+   * Drawn in place of the label and description (a swatch, a pill). The label
+   * still names the option for VoiceOver.
+   */
+  children?: React.ReactNode;
 };
 
 export type OptionCardGroupOption<T> = {
