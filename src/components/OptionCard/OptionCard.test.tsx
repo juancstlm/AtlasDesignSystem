@@ -1,13 +1,15 @@
-import { describe, expect, it, jest } from "@jest/globals";
+import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { ReactElement } from "react";
 import { StyleSheet, TextStyle, ViewStyle } from "react-native";
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import { getAnimatedStyle } from "react-native-reanimated";
 
 import { ThemeContext } from "../../context";
 import { ATLAS_LIGHT } from "../../themes";
 import { AtlasTheme } from "../../types";
+import { DEFAULT_TIMING_CONFIG } from "../../constants/animations";
 
-import OptionCard from "./OptionCard";
+import OptionCard, { OPTION_DISABLED_OPACITY } from "./OptionCard";
 import { OptionCardProps } from "./types";
 
 // Every colour token is unique, and the scale values are odd primes, so a
@@ -48,6 +50,13 @@ const renderCard = (props: Partial<OptionCardProps> = {}) =>
 
 const flat = (testID: string) =>
   StyleSheet.flatten(screen.getByTestId(testID).props.style) as ViewStyle;
+// Reanimated types this as taking nothing outside Jest; under Jest it reads a
+// component's animated style.
+const readAnimatedStyle = getAnimatedStyle as unknown as (
+  component: unknown
+) => ViewStyle & TextStyle;
+const markScale = (testID: string) =>
+  (flat(testID).transform as { scale: number }[] | undefined)?.[0]?.scale;
 const labelStyle = () =>
   StyleSheet.flatten(screen.getByText("Moderate").props.style) as TextStyle;
 
@@ -59,7 +68,9 @@ describe("OptionCard look", () => {
     expect(card.backgroundColor).toBeUndefined();
     expect(labelStyle().color).toBe(c.foregroundLowContrast);
     expect(flat("card-indicator").borderColor).toBe(c.foregroundLowContrast);
-    expect(screen.queryByTestId("card-dot")).toBeNull();
+    // The dot stays mounted so it can grow in: hidden at scale 0.
+    expect(markScale("card-dot")).toBe(0);
+    expect(flat("card-dot").opacity).toBe(0);
   });
 
   it("selected: primary border, high-contrast label, primary ring and dot", async () => {
@@ -68,6 +79,8 @@ describe("OptionCard look", () => {
     expect(labelStyle().color).toBe(c.foregroundHighContrast);
     expect(flat("card-indicator").borderColor).toBe(c.primary);
     expect(flat("card-dot").backgroundColor).toBe(c.primary);
+    expect(markScale("card-dot")).toBe(1);
+    expect(flat("card-dot").opacity).toBe(1);
   });
 
   it("sizes come from the theme", async () => {
@@ -127,18 +140,121 @@ describe("OptionCard look", () => {
     expect(box.width).toBe(size.baseSize * 4);
     // As CheckboxOptionItem: baseSize corners on a baseSize × 4 box.
     expect(box.borderRadius).toBe(size.baseSize);
-    expect(screen.queryByTestId("card-check")).toBeNull();
+    expect(flat("card-fill").opacity).toBe(0);
+    expect(markScale("card-check-mark")).toBe(0);
   });
 
   it("checkbox: selected box is filled primary with a backgroundPrimary check", async () => {
     await renderCard({ variant: "checkbox", selected: true });
     const box = flat("card-indicator");
     expect(box.borderColor).toBe(c.primary);
-    expect(box.backgroundColor).toBe(c.primary);
+    expect(flat("card-fill").backgroundColor).toBe(c.primary);
+    expect(flat("card-fill").opacity).toBe(1);
+    expect(markScale("card-check-mark")).toBe(1);
     const check = screen.getByTestId("card-check");
     expect(check.props.color ?? StyleSheet.flatten(check.props.style).color).toBe(
       c.backgroundPrimary
     );
+  });
+});
+
+// Changes of state animate like the rest of Atlas (the text field's border,
+// the chevron): withTiming with DEFAULT_TIMING_CONFIG. Read halfway through
+// and once it has run; the real Reanimated runs under Jest here.
+describe("OptionCard motion", () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+  afterEach(async () => {
+    await act(async () => {
+      jest.runOnlyPendingTimers();
+    });
+    await screen.unmount();
+    jest.useRealTimers();
+  });
+
+  const rerenderCard = async (
+    result: Awaited<ReturnType<typeof renderCard>>,
+    props: Partial<OptionCardProps>
+  ) =>
+    result.rerender(
+      <ThemeContext.Provider value={THEME}>
+        <OptionCard label="Moderate" selected={false} testID="card" {...props} />
+      </ThemeContext.Provider>
+    );
+  const advance = async (ms: number) => {
+    await act(async () => {
+      jest.advanceTimersByTime(ms);
+    });
+  };
+  // Reanimated's Jest updater keeps animated values off props.style; read them
+  // with getAnimatedStyle.
+  const anim = (testID: string) =>
+    readAnimatedStyle(
+      testID === "label" ? screen.getByText("Moderate") : screen.getByTestId(testID)
+    );
+  const animScale = (testID: string) =>
+    (anim(testID).transform as { scale: number }[] | undefined)?.[0]?.scale;
+  const half = DEFAULT_TIMING_CONFIG.duration / 2;
+  const past = DEFAULT_TIMING_CONFIG.duration + 50;
+
+  it("shows its state at once on the first render", async () => {
+    await renderCard({ selected: true });
+    expect(anim("card").borderColor).toBe(c.primary);
+    expect(animScale("card-dot")).toBe(1);
+  });
+
+  it("selecting blends the border, label and ring to the accent and grows the dot", async () => {
+    const result = await renderCard();
+    await rerenderCard(result, { selected: true });
+    await advance(half);
+    const midBorder = anim("card").borderColor;
+    expect(midBorder).not.toBe(c.border);
+    expect(midBorder).not.toBe(c.primary);
+    expect(anim("label").color).not.toBe(c.foregroundLowContrast);
+    expect(anim("label").color).not.toBe(c.foregroundHighContrast);
+    const midScale = animScale("card-dot") as number;
+    expect(midScale).toBeGreaterThan(0);
+    expect(midScale).toBeLessThan(1);
+    await advance(past);
+    expect(anim("card").borderColor).toBe(c.primary);
+    expect(anim("label").color).toBe(c.foregroundHighContrast);
+    expect(anim("card-indicator").borderColor).toBe(c.primary);
+    expect(animScale("card-dot")).toBe(1);
+  });
+
+  it("unselecting runs it back", async () => {
+    const result = await renderCard({ selected: true });
+    await rerenderCard(result, { selected: false });
+    await advance(half);
+    expect(animScale("card-dot")).toBeGreaterThan(0);
+    await advance(past);
+    expect(anim("card").borderColor).toBe(c.border);
+    expect(anim("label").color).toBe(c.foregroundLowContrast);
+    expect(animScale("card-dot")).toBe(0);
+  });
+
+  it("checking fades the box fill in and grows the check", async () => {
+    const result = await renderCard({ variant: "checkbox" });
+    await rerenderCard(result, { variant: "checkbox", selected: true });
+    await advance(half);
+    const fill = anim("card-fill").opacity as number;
+    expect(fill).toBeGreaterThan(0);
+    expect(fill).toBeLessThan(1);
+    await advance(past);
+    expect(anim("card-fill").opacity).toBe(1);
+    expect(animScale("card-check-mark")).toBe(1);
+  });
+
+  it("disabling fades the option in the same time", async () => {
+    const result = await renderCard();
+    await rerenderCard(result, { disabled: true });
+    await advance(half);
+    const mid = anim("card").opacity as number;
+    expect(mid).toBeLessThan(1);
+    expect(mid).toBeGreaterThan(OPTION_DISABLED_OPACITY);
+    await advance(past);
+    expect(anim("card").opacity).toBe(OPTION_DISABLED_OPACITY);
   });
 });
 
