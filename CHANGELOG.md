@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.0.0-beta.5] - 2026-12-14
+
+This is a beta. Install it with `npm install atlas-design-system@beta`; `latest` stays on 3.5.0 until 4.0.0 is out.
+
+### Breaking
+
+- `SelectInput`, `RadioOptionInput` and `CheckboxOptionInput` no longer save when the user taps an option. A tap selects the option, and `onChange` is called when the user taps Save. Cancel, swiping the sheet down and tapping above it close the sheet and drop the pick. The sheet opens on the saved option again next time.
+- `DateTimeInput`'s sheet on iOS has a Cancel button next to Save. Cancel closes the sheet without calling `onSave`. `onChange` is still called while the wheels turn.
+- In a custom `renderOption`, `option.selected` is the option the user has picked so far, and calling `onPress(option)` picks it. Save still has to be tapped.
+
+### Added
+
+- `Sheet` takes `onSave`. With it, the sheet puts Cancel and Save at the bottom. Save calls `onSave`, then closes the sheet. Cancel closes it without saving. A `footer` replaces both buttons.
+- `AtlasLabelsContext` sets the words on those buttons. They are "Cancel" and "Save" in English unless your app provides its own, once, at its root.
+- Options for `SelectInput`, `RadioOptionInput` and `CheckboxOptionInput` take an optional `description`, which shows under the label, and `disabled`, which fades the option and makes it unselectable.
+- `SelectInput`, `RadioOptionInput` and `CheckboxOptionInput` take a `testID`. It goes on the sheet, and each option card gets `${testID}-options-${index}`.
+
+### Changed
+
+- The sheets of `SelectInput`, `RadioOptionInput` and `CheckboxOptionInput` list their options as option cards, the same ones `OptionCardGroup` draws. `SelectInput` and `RadioOptionInput` use radio cards, and `CheckboxOptionInput` uses checkbox cards. Before, each of the three drew its own kind of row.
+
 ## [4.0.0-beta.4] - 2026-12-14
 
 This is a beta. Install it with `npm install atlas-design-system@beta`; `latest` stays on 3.5.0 until 4.0.0 is out.

@@ -101,27 +101,29 @@ A button stretches to the width of its column. Give buttons `{ flex: 1 }` in `co
 `Sheet` is the platform's own sheet. On iOS 26 and later it floats with the system's glass background. On iOS 18 to 25 and on Android it is the docked system sheet in your theme's `backgroundPrimary`.
 
 ```tsx
-import { useState } from "react";
-import { View } from "react-native";
-import { Button, OptionCardGroup, Sheet } from "atlas-design-system";
+import { useEffect, useState } from "react";
+import { OptionCardGroup, Sheet } from "atlas-design-system";
 
-function StressSheet({ open, setOpen }: { open: boolean; setOpen: (open: boolean) => void }) {
-  const [level, setLevel] = useState("low");
+function StressSheet({ open, setOpen, level, onSave }: {
+  open: boolean;
+  setOpen: (open: boolean) => void;
+  level: string;
+  onSave: (level: string) => void;
+}) {
+  const [draft, setDraft] = useState(level);
+  useEffect(() => {
+    if (open) setDraft(level);
+  }, [open]);
   return (
     <Sheet
       open={open}
       setOpen={setOpen}
       title="What's your stress level?"
-      footer={
-        <View style={{ flexDirection: "row" }}>
-          <Button appearance="plain" text="Cancel" onPress={() => setOpen(false)} containerStyle={{ flex: 1 }} />
-          <Button text="Save" onPress={() => setOpen(false)} containerStyle={{ flex: 1 }} />
-        </View>
-      }
+      onSave={() => onSave(draft)}
     >
       <OptionCardGroup
-        value={level}
-        onChange={setLevel}
+        value={draft}
+        onChange={setDraft}
         options={[
           { value: "low", label: "Low" },
           { value: "moderate", label: "Moderate" },
@@ -133,6 +135,8 @@ function StressSheet({ open, setOpen }: { open: boolean; setOpen: (open: boolean
 }
 ```
 
+With `onSave`, the sheet puts Cancel and Save at the bottom. Save calls `onSave` and closes the sheet. Cancel closes it without saving. To put something else there, pass your own `footer`, which replaces both buttons.
+
 The sheet sizes itself to its content (`detents="fitToContents"`) and scrolls when the content is taller than the screen, with the title and footer kept in view. Swiping down, tapping above the sheet and the Android back button all call `setOpen(false)`. To stop that while the sheet holds unsaved edits, see [Keeping unsaved edits](#keeping-unsaved-edits).
 
 A few things the sheet can't decide for you:
@@ -140,6 +144,22 @@ A few things the sheet can't decide for you:
 - On iOS 26 the glass follows the app's light or dark appearance. If your app switches themes itself, call `Appearance.setColorScheme` with the theme's mode.
 - If the `Sheet` sits inside a `ScrollView`, give that ScrollView `keyboardShouldPersistTaps="handled"`. Without it, the first tap on a button in the sheet while the keyboard is up only closes the keyboard.
 - Touching a floating glass sheet on iOS 26 makes the sheet glow slightly. The system draws that effect and offers no way to turn it off.
+
+### Cancel and Save in your language
+
+Atlas writes "Cancel" and "Save" in English. A translated app passes its own words once, at its root:
+
+```tsx
+import { AtlasLabelsContext, ThemeContext } from "atlas-design-system";
+
+<ThemeContext.Provider value={theme}>
+  <AtlasLabelsContext.Provider value={{ cancel: t("Cancel"), save: t("Save") }}>
+    <App />
+  </AtlasLabelsContext.Provider>
+</ThemeContext.Provider>
+```
+
+Every sheet uses these words, including the sheets inside `SelectInput`, `RadioOptionInput`, `CheckboxOptionInput` and `DateTimeInput`.
 
 ### Keeping unsaved edits
 
