@@ -26,7 +26,7 @@ This is a beta. Install it with `npm install atlas-design-system@beta`; `latest`
 
 ### Added
 
-- `PillButton`: a rounded button in three styles (`filled`, `quiet`, `plain`) and two sizes (`regular`, `small`), with `disabled` and `loading`. Put two of them in a sheet's `footer` for a Cancel and Save row.
+- `PillButton`: a rounded button in three styles (`filled`, `quiet`, `plain`) and two sizes (`regular`, `small`), with `disabled` and `loading`. `quiet` is outlined in the theme's grey `border` colour. A disabled button keeps its style and fades. Put two of them in a sheet's `footer` for a Cancel and Save row.
 - `OptionCard` and `OptionCardGroup`: choices drawn as bordered cards with a radio or a checkbox on the right and an optional description line.
 - All three take every colour from the theme, every size from `baseSize` and every corner radius from `borderRadius`, so they follow a custom theme without extra props.
 

@@ -31,6 +31,8 @@ Rev. 5 (2026-12-13): example branch merged (609bdfb: gallery pages, Personal det
 | D10 | Glass light/dark follows the app's `Appearance` colour scheme; Atlas does not call `Appearance.setColorScheme`. README tells apps with their own theme toggle to set it (OneRM already does in `app/_layout.tsx:119`) | decided |
 | D11 | The spike-001 workarounds live inside `Sheet`: content mounted only while presented; JS max height from the window; Android keyboard padding; `keyboardShouldPersistTaps="handled"` on the sheet's own ScrollView. A sheet rendered inside a consumer ScrollView needs `keyboardShouldPersistTaps="handled"` there too: README | decided |
 | D12 | Unselected `OptionCard` border uses the grey `border` token (was `backgroundOnPrimary`, which disappeared on black). Selected stays `primary`; the disabled indicator keeps `backgroundOnPrimary` | owner, after the simulator run |
+| D13 | `PillButton` `quiet` = no fill, outline `border` token at `borderWidth`÷2. Disabled keeps its appearance's colours at opacity 0.4 (named constant; opacity is outside D6's colour/size/radius scope). Replaces the mock's disabled grey fill | owner "1 yes" |
+| D14 | iOS `fitToContents`: the content's bottom padding is `max(baseSize×5 − insets.bottom, baseSize)` (0 without default margins), because UIKit adds the bottom safe area under a custom detent's content. Target: the reference's 36 pt under the footer | owner "2 yes" |
 
 ## Sheet 4.0 API
 
