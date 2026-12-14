@@ -1,50 +1,31 @@
 import { FieldProps, useField } from "informed";
-import { useMemo } from "react";
 
 import {
-  SegmentedControlProps,
   SegmentedControl,
+  SegmentedControlProps,
 } from "../../SegmentedControl";
-import { Option } from "../../SelectInput/types";
 
-export type FormSegmentedControlProps<T> = Omit<
-  SegmentedControlProps<T>,
-  "options"
-> & {
-  options: Omit<Option<T>, "selected">[];
-};
+export type FormSegmentedControlProps<Value> = Omit<
+  SegmentedControlProps<Value>,
+  "value" | "onChange" | "error"
+>;
 
-function FormSegmentedControl<T>(
-  props: FieldProps<FormSegmentedControlProps<T>>
+/** `SegmentedControl` as a field of an `informed` form: the form holds the value and the error. */
+function FormSegmentedControl<Value>(
+  props: FieldProps<FormSegmentedControlProps<Value>>
 ) {
   const { render, userProps, fieldApi, informed, fieldState } = useField<
-    FormSegmentedControlProps<T>,
-    T
+    FormSegmentedControlProps<Value>,
+    Value
   >({
     ...props,
   });
-
-  const { value } = informed;
-
-  const options = useMemo(() => {
-    return userProps.options.map((v) => {
-      return {
-        ...v,
-        selected: v.value === value,
-      };
-    });
-  }, [userProps.options, value]);
-
-  const error = fieldState.error as string | undefined;
-
   return render(
-    <SegmentedControl
-      onChange={(v) => {
-        fieldApi.setValue(v.value);
-      }}
-      error={error}
+    <SegmentedControl<Value>
       {...userProps}
-      options={options}
+      value={informed.value as Value}
+      error={fieldState.error as string | undefined}
+      onChange={(next) => fieldApi.setValue(next)}
     />
   );
 }
