@@ -1,6 +1,7 @@
 export * from "./Button";
 export * from "./Text";
 export * from "./TextInput";
+export * from "./PlainTextInput";
 export * from "./SwitchToggle";
 export * from "./Sheet";
 export * from "./MenuItemDescription";
