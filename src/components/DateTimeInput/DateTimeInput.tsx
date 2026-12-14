@@ -1,9 +1,11 @@
 import React, { useCallback, useEffect, useState, useRef } from "react";
 import DateTimePicker, {
+  DateTimePickerAndroid,
   IOSNativeProps,
   AndroidNativeProps,
 } from "@react-native-community/datetimepicker";
 import {
+  Platform,
   View,
   TouchableOpacity,
   StyleSheet,
@@ -63,6 +65,10 @@ const getFormat = (mode?: DateTimeInputProps["mode"]) => {
   }
 };
 
+// Android's dialog has only a date and a time picker.
+const androidMode = (mode: DateTimeInputProps["mode"]): "date" | "time" =>
+  mode === "time" || mode === "countdown" ? "time" : "date";
+
 const DateTimeInput = ({
   value,
   onChange,
@@ -88,6 +94,30 @@ const DateTimeInput = ({
 
     setDate(value);
   }, [dateSheetOpen, value]);
+
+  const isAndroid = Platform.OS === "android";
+
+  const openPicker = () => {
+    if (isAndroid) {
+      // Android's picker is a system dialog, not an inline view: inside the
+      // native sheet it opened under the sheet's scrim and couldn't be used.
+      // The dialog's OK saves; its Cancel changes nothing.
+      DateTimePickerAndroid.open({
+        value,
+        mode: androidMode(mode),
+        display: "spinner",
+        onChange: (event, newDate) => {
+          if (event.type !== "set" || !newDate) {
+            return;
+          }
+          onChange?.(newDate);
+          onSave?.(newDate);
+        },
+      });
+      return;
+    }
+    setDateSheetOpen(true);
+  };
 
   const animatedValue = useSharedValue(0);
   const { animatedBorderStyle, setBorderColor } = useInputFieldAnimatedBorder(
@@ -154,10 +184,7 @@ const DateTimeInput = ({
   return (
     <>
       <View testID={testID} style={[styles.container, containerStyle]}>
-        <TouchableOpacity
-          onPress={() => setDateSheetOpen(true)}
-          disabled={disabled}
-        >
+        <TouchableOpacity onPress={openPicker} disabled={disabled}>
           <Animated.View style={[styles.itemContainer, animatedBorderStyle]}>
             <View style={styles.labelContainer}>
               <Animated.Text style={[styles.label, animatedLabelStyles]}>
@@ -183,38 +210,40 @@ const DateTimeInput = ({
         {!!error && <FieldError error={error} />}
         {!!caption && <MenuItemDescription description={caption} />}
       </View>
-      <Sheet
-        disableScroll
-        title={label}
-        open={dateSheetOpen}
-        setOpen={setDateSheetOpen}
-        footer={
-          <PillButton
-            text="Save"
-            onPress={() => {
-              onSave?.(date);
-              setDateSheetOpen(false);
-            }}
-          />
-        }
-      >
-        <View style={styles.pickerContainer}>
-          <DateTimePicker
-            value={date}
-            style={styles.datePicker}
-            mode={mode}
-            themeVariant={theme.isDarkTheme ? "dark" : "light"}
-            display="spinner"
-            onChange={(_, newDate) => {
-              if (!newDate) {
-                return;
-              }
-              setDate(newDate);
-              onChange?.(newDate);
-            }}
-          />
-        </View>
-      </Sheet>
+      {!isAndroid && (
+        <Sheet
+          disableScroll
+          title={label}
+          open={dateSheetOpen}
+          setOpen={setDateSheetOpen}
+          footer={
+            <PillButton
+              text="Save"
+              onPress={() => {
+                onSave?.(date);
+                setDateSheetOpen(false);
+              }}
+            />
+          }
+        >
+          <View style={styles.pickerContainer}>
+            <DateTimePicker
+              value={date}
+              style={styles.datePicker}
+              mode={mode}
+              themeVariant={theme.isDarkTheme ? "dark" : "light"}
+              display="spinner"
+              onChange={(_, newDate) => {
+                if (!newDate) {
+                  return;
+                }
+                setDate(newDate);
+                onChange?.(newDate);
+              }}
+            />
+          </View>
+        </Sheet>
+      )}
     </>
   );
 };

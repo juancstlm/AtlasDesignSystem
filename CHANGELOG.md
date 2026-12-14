@@ -34,6 +34,7 @@ This is a beta. Install it with `npm install atlas-design-system@beta`; `latest`
 
 - The Save buttons in `CheckboxOptionInput` and `DateTimeInput` are now a filled `PillButton`.
 - `SelectInput`, `RadioOptionInput`, `CheckboxOptionInput` and `DateTimeInput` open the new sheet. Their props are unchanged.
+- On Android, `DateTimeInput` opens the system date or time dialog straight from the field, with no sheet. The dialog's OK saves the date (calling `onChange` and `onSave`) and its Cancel leaves the value alone. Android has no combined picker, so `mode="datetime"` opens the date dialog and `mode="countdown"` opens the time dialog.
 
 ### Things to know when you upgrade
 
