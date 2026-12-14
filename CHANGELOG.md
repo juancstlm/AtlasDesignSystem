@@ -48,6 +48,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The Save buttons in the `CheckboxOptionInput` and `DateTimeInput` sheets are primary `Button`s, so they take the theme's accent colour instead of black or white.
 - `RadioOptionItem` and `CheckboxOptionItem` look like the options in the picker sheets: a grey border that takes the accent colour when selected, the title with a subtitle under it, and the ring or checkbox on the right. They used to be plain rows with the indicator on the left. Their props have the same names. Leave space between items in a list (`OptionCardGroup` uses `baseSize` × 2).
 
+### Deprecated
+
+- `RadioOptionItem` and `CheckboxOptionItem` will be removed in 4.1. They now draw the same option as `OptionCard`, so use `OptionCard` directly:
+
+  ```tsx
+  // before
+  <RadioOptionItem
+    option={{ label: "Strength", value: "strength", selected, description: "Heavy sets" }}
+    onPress={setGoal}
+  />
+  // after
+  <OptionCard
+    label="Strength"
+    description="Heavy sets"
+    selected={selected}
+    onPress={() => setGoal("strength")}
+  />
+  ```
+
+  For a checkbox, add `variant="checkbox"`. Content you drew with `renderItem` goes inside `<OptionCard>…</OptionCard>` as children. For a list of options, use `OptionCardGroup`, which also keeps track of which ones are selected.
+
 ## [4.0.0-beta.3] - 2026-12-13
 
 This is a beta. Install it with `npm install atlas-design-system@beta`; `latest` stays on 3.5.0 until 4.0.0 is out.

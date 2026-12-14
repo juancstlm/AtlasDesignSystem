@@ -4,6 +4,7 @@ import { StyleProp, ViewStyle } from "react-native";
 import { Option } from "../SelectInput/types";
 import { OptionCard } from "../OptionCard";
 
+/** @deprecated Use `OptionCardProps`. RadioOptionItem will be removed in 4.1. */
 export type RadioOptionItemProps<T> = {
   /** `label` is the title, `description` the subtitle under it. */
   option: Option<T>;
@@ -20,6 +21,11 @@ export type RadioOptionItemProps<T> = {
  * (grey border, the accent when selected, a title and a subtitle, the ring on
  * the right). It is `OptionCard`'s radio; a list of them is laid out by the
  * caller, or by `OptionCardGroup`.
+ *
+ * @deprecated Use `OptionCard` (or `OptionCardGroup` for a list), which draws
+ * the same option: `<OptionCard label={…} description={…} selected={…}
+ * onPress={() => …} />`, with custom content as its children instead of
+ * `renderItem`. RadioOptionItem will be removed in 4.1.
  */
 export function RadioOptionItem<T>({
   option,

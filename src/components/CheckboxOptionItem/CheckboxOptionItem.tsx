@@ -4,6 +4,7 @@ import { StyleProp, ViewStyle } from "react-native";
 import { Option } from "../SelectInput/types";
 import { OptionCard } from "../OptionCard";
 
+/** @deprecated Use `OptionCardProps`. CheckboxOptionItem will be removed in 4.1. */
 export type CheckboxOptionItemProps<T> = {
   /** `label` is the title, `description` the subtitle under it. */
   option: Option<T>;
@@ -20,6 +21,12 @@ export type CheckboxOptionItemProps<T> = {
  * sheet lists (grey border, the accent when checked, a title and a subtitle,
  * the checkbox on the right). It is `OptionCard`'s checkbox; a list of them is
  * laid out by the caller, or by `OptionCardGroup variant="checkbox"`.
+ *
+ * @deprecated Use `OptionCard` with `variant="checkbox"` (or `OptionCardGroup
+ * variant="checkbox"` for a list), which draws the same option:
+ * `<OptionCard variant="checkbox" label={…} description={…} selected={…}
+ * onPress={() => …} />`, with custom content as its children instead of
+ * `renderItem`. CheckboxOptionItem will be removed in 4.1.
  */
 export default function CheckboxOptionItem<T>({
   option,
