@@ -7,33 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [4.0.0-beta.5] - 2026-12-14
-
-This is a beta. Install it with `npm install atlas-design-system@beta`; `latest` stays on 3.5.0 until 4.0.0 is out.
-
 ### Breaking
 
 - `SelectInput`, `RadioOptionInput` and `CheckboxOptionInput` no longer save when the user taps an option. A tap selects the option, and `onChange` is called when the user taps Save. Cancel, swiping the sheet down and tapping above it close the sheet and drop the pick. The sheet opens on the saved option again next time.
 - `DateTimeInput`'s sheet on iOS has a Cancel button next to Save. Cancel closes the sheet without calling `onSave`. `onChange` is still called while the wheels turn.
 - In a custom `renderOption`, `option.selected` is the option the user has picked so far, and calling `onPress(option)` picks it. Save still has to be tapped.
-
-### Added
-
-- `Sheet` takes `onSave`. With it, the sheet puts Cancel and Save at the bottom. Save calls `onSave`, then closes the sheet. Cancel closes it without saving. A `footer` replaces both buttons.
-- `AtlasLabelsContext` sets the words on those buttons. They are "Cancel" and "Save" in English unless your app provides its own, once, at its root.
-- Options for `SelectInput`, `RadioOptionInput` and `CheckboxOptionInput` take an optional `description`, which shows under the label, and `disabled`, which fades the option and makes it unselectable.
-- `SelectInput`, `RadioOptionInput` and `CheckboxOptionInput` take a `testID`. It goes on the sheet, and each option card gets `${testID}-options-${index}`.
-
-### Changed
-
-- The sheets of `SelectInput`, `RadioOptionInput` and `CheckboxOptionInput` list their options as option cards, the same ones `OptionCardGroup` draws. `SelectInput` and `RadioOptionInput` use radio cards, and `CheckboxOptionInput` uses checkbox cards. Before, each of the three drew its own kind of row.
-
-## [4.0.0-beta.4] - 2026-12-14
-
-This is a beta. Install it with `npm install atlas-design-system@beta`; `latest` stays on 3.5.0 until 4.0.0 is out.
-
-### Breaking
-
 - `PillButton` is gone. `Button` now has the sizes and looks PillButton had. To move over, rename the component and its appearances:
 
   | PillButton | Button |
@@ -49,11 +27,18 @@ This is a beta. Install it with `npm install atlas-design-system@beta`; `latest`
 
 ### Added
 
+- `Sheet` takes `onSave`. With it, the sheet puts Cancel and Save at the bottom. Save calls `onSave`, then closes the sheet. Cancel closes it without saving. A `footer` replaces both buttons.
+- `AtlasLabelsContext` sets the words on those buttons. They are "Cancel" and "Save" in English unless your app provides its own, once, at its root.
+- Options for `SelectInput`, `RadioOptionInput` and `CheckboxOptionInput` take an optional `description`, which shows under the label, and `disabled`, which fades the option and makes it unselectable.
+- `SelectInput`, `RadioOptionInput` and `CheckboxOptionInput` take a `testID`. It goes on the sheet, and each option card gets `${testID}-options-${index}`.
 - `Button` takes `size="small"` for a 35 pt button that sits next to a title, and `appearance="plain"` for a text-only button in the accent colour.
 - `Button` has the button accessibility role, reports when it is disabled or busy, and accepts an `accessibilityLabel`.
+- `RadioOptionItem` and `CheckboxOptionItem` show `option.description` as the subtitle, take `option.disabled`, and accept `testID` and `containerStyle`. `renderItem` still draws custom content, now inside the bordered option.
+- `OptionCard` takes `children`, drawn in place of the label and description.
 
 ### Changed
 
+- The sheets of `SelectInput`, `RadioOptionInput` and `CheckboxOptionInput` list their options as option cards, the same ones `OptionCardGroup` draws. `SelectInput` and `RadioOptionInput` use radio cards, and `CheckboxOptionInput` uses checkbox cards. Before, each of the three drew its own kind of row.
 - `Button` looks different in every app that uses it:
   - It is 55 pt tall instead of about 42.
   - `secondary` is a grey control fill with an accent-coloured label. Before, it was a mid-grey fill with a white label, which was hard to read in dark themes.
@@ -61,6 +46,7 @@ This is a beta. Install it with `npm install atlas-design-system@beta`; `latest`
   - A disabled button keeps its colours and fades to 40 % opacity. Before, every disabled button turned pale blue, the same as a disabled primary.
   - A pressed button dims at once instead of fading.
 - The Save buttons in the `CheckboxOptionInput` and `DateTimeInput` sheets are primary `Button`s, so they take the theme's accent colour instead of black or white.
+- `RadioOptionItem` and `CheckboxOptionItem` look like the options in the picker sheets: a grey border that takes the accent colour when selected, the title with a subtitle under it, and the ring or checkbox on the right. They used to be plain rows with the indicator on the left. Their props have the same names. Leave space between items in a list (`OptionCardGroup` uses `baseSize` × 2).
 
 ## [4.0.0-beta.3] - 2026-12-13
 

@@ -69,3 +69,22 @@ Rev. 2 (2026-12-14): built as v4.0.0-beta.5.
 - Example: the Sheet page's stress, experience, long and fixed sheets use `onSave`. The name and weight sheets keep a custom `footer`, because their Save is disabled until the draft is valid, which shows a footer replacing the buttons.
 - Tests: `src/components/pickerSheets.test.tsx` covers Radio and Select (each with 7 cases) and Checkbox (3 cases), plus labels. Sheet has 7 Cancel / Save cases, and DateTimeInput has an iOS Cancel / Save case. The suite is 284 tests.
 - Simulator (iPhone Air iOS 27, Light and Dark): I captured the Radio, Select, Checkbox, Date and Sheet-page stress sheets. All show the cards (or the date wheels) with Cancel / Save. Contact sheets are `shots/as-built-{light,dark}.jpg`.
+
+## Round 2: the standalone radio
+
+Rev. 3 (2026-12-14). Owner (verbatim):
+- "What I originally meant is that the radio option component should be the one from the option card page and the same one that is used inside the sheet."
+- "Essentially pull the component out of the sheet, make it a standalone component and it will replace the one in the radio option page"
+- "1b, 2 — don't change the prop names if caption works for the bottom text then that's fine, 3a, 4a, 5a"
+
+Decisions:
+- `RadioOptionItem` keeps its name and props, and draws the sheet's bordered option (`OptionCard` radio).
+- The subtitle is `option.description`, the field OneRM's caption maps to. No prop is renamed. `renderItem` still works and draws inside the option.
+- `CheckboxOptionItem` gets the same treatment (`OptionCard` checkbox).
+- The example's Radio Option page is redrawn, and a new Checkbox Option page sits beside it.
+- The unpublished beta.4 and beta.5 are folded back into Unreleased: the local tags are deleted and the version goes back to 4.0.0-beta.3. From now on there are no version bumps until the owner asks.
+
+As built:
+- `OptionCard` gains `children`. `RadioOptionItem` and `CheckboxOptionItem` are thin wrappers over it. Tests assert that their styles equal OptionCard's and that they are not separate drawings.
+- The suite is 296 tests. Simulator captures of the Radio and Checkbox pages next to their sheets, in Light and Dark, look the same.
+- OneRM (later round): 3 RadioOptionItem and 5 CheckboxOptionItem uses become bordered options. Their lists need a gap between items, and the muscle-group pills and Target Review rows go inside the bordered option.
