@@ -4,18 +4,27 @@
 // mount is Sheet's own doing). A test drives the native events through the
 // View's props:
 //   fireEvent(screen.getByTestId("form-sheet-mock"), "nativeDismiss")
+//   fireEvent(screen.getByTestId("form-sheet-mock"), "nativeDismissPrevented")
 //   fireEvent(screen.getByTestId("form-sheet-mock"), "didDisappear")
-// The props the Sheet passed (isOpen, detents, nativeContainerStyle, ...) are
-// on that View too, for assertions.
+// The props the Sheet passed (isOpen, detents, preventNativeDismiss,
+// nativeContainerStyle, ...) are on that View too, for assertions.
 const React = require("react");
 const { View } = require("react-native");
 
-function FormSheet({ children, onNativeDismiss, onDidDisappear, ...rest }) {
+function FormSheet({
+  children,
+  onNativeDismiss,
+  onNativeDismissPrevented,
+  onDidDisappear,
+  ...rest
+}) {
   return React.createElement(
     View,
     {
       testID: "form-sheet-mock",
       onNativeDismiss: () => onNativeDismiss?.({ nativeEvent: {} }),
+      onNativeDismissPrevented: () =>
+        onNativeDismissPrevented?.({ nativeEvent: {} }),
       onDidDisappear: () => onDidDisappear?.({ nativeEvent: {} }),
       ...rest,
     },

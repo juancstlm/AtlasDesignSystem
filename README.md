@@ -111,13 +111,63 @@ function StressSheet({ open, setOpen }: { open: boolean; setOpen: (open: boolean
 }
 ```
 
-The sheet sizes itself to its content (`detents="fitToContents"`) and scrolls when the content is taller than the screen, with the title and footer kept in view. Swiping down, tapping above the sheet and the Android back button all call `setOpen(false)`.
+The sheet sizes itself to its content (`detents="fitToContents"`) and scrolls when the content is taller than the screen, with the title and footer kept in view. Swiping down, tapping above the sheet and the Android back button all call `setOpen(false)`. To stop that while the sheet holds unsaved edits, see [Keeping unsaved edits](#keeping-unsaved-edits).
 
 A few things the sheet can't decide for you:
 
 - On iOS 26 the glass follows the app's light or dark appearance. If your app switches themes itself, call `Appearance.setColorScheme` with the theme's mode.
 - If the `Sheet` sits inside a `ScrollView`, give that ScrollView `keyboardShouldPersistTaps="handled"`. Without it, the first tap on a button in the sheet while the keyboard is up only closes the keyboard.
 - Touching a floating glass sheet on iOS 26 makes the sheet glow slightly. The system draws that effect and offers no way to turn it off.
+
+### Keeping unsaved edits
+
+A sheet that holds typed text can stop the user from closing it by accident:
+
+- `preventDismiss` (`boolean`, default `false`): while `true`, swiping the sheet down or tapping above it does not close the sheet, and `setOpen` is not called.
+- `onDismissPrevented` (`() => void`): called when the user tries to close the sheet that way while `preventDismiss` is `true`. Ask the user there whether to discard the edits.
+
+Setting `open` to `false` from your code still closes the sheet while `preventDismiss` is `true`, so your own Cancel, Save and Discard buttons keep working.
+
+```tsx
+import { useState } from "react";
+import { Alert } from "react-native";
+import { PillButton, Sheet, TextInput } from "atlas-design-system";
+
+function NotesSheet({ open, setOpen, notes, onSave }: {
+  open: boolean;
+  setOpen: (open: boolean) => void;
+  notes: string;
+  onSave: (notes: string) => void;
+}) {
+  const [draft, setDraft] = useState(notes);
+  const dirty = draft !== notes;
+
+  const close = () => {
+    setDraft(notes);
+    setOpen(false);
+  };
+
+  return (
+    <Sheet
+      open={open}
+      setOpen={setOpen}
+      title="Notes"
+      preventDismiss={dirty}
+      onDismissPrevented={() =>
+        Alert.alert("Discard changes?", "Your edits to the notes will be lost.", [
+          { text: "Keep editing", style: "cancel" },
+          { text: "Discard", style: "destructive", onPress: close },
+        ])
+      }
+      footer={<PillButton text="Save" onPress={() => { onSave(draft); setOpen(false); }} />}
+    >
+      <TextInput label="Notes" value={draft} onChangeText={setDraft} multiline />
+    </Sheet>
+  );
+}
+```
+
+The guard works on iOS only. On Android, `react-native-screens` does not support it yet: the back button, a tap on the dimmed area and a swipe down still close the sheet and call `setOpen(false)`, and `onDismissPrevented` is never called. If edits must survive on Android, save the draft when `setOpen(false)` arrives.
 
 ## Running the example app
 The example app is provided as a way to test and develop the design system. It also serves as a gallery showcasing all the components and features.
