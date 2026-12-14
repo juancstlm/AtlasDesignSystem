@@ -18,6 +18,7 @@ const COLOR_KEYS = [
   { key: "borderSecondary", label: "Border Secondary" },
   { key: "backgroundPrimary", label: "Background Primary" },
   { key: "backgroundOnPrimary", label: "Background On Primary" },
+  { key: "backgroundControl", label: "Background Control" },
 ] as const;
 
 export default function ColorsGallery() {
@@ -56,12 +57,12 @@ const useStyles = () =>
             alignItems: "center",
             columnGap: t.size.baseSize * 3,
           },
+          // No outline: the swatch sits straight on the page, to show how
+          // each colour reads on the theme's background.
           swatch: {
-            width: 48,
-            height: 48,
+            width: t.size.baseSize * 10,
+            height: t.size.baseSize * 10,
             borderRadius: t.borderRadius,
-            borderWidth: t.borderWidth,
-            borderColor: t.colors.border,
           },
           info: {
             flex: 1,
