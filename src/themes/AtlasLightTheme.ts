@@ -3,8 +3,9 @@ import { AtlasTheme } from "../types";
 import { ATLAS_TYPOGRAPHY } from "./typography";
 
 /**
- * Atlas's light theme: a grey page, white cards and grey controls, a blue
- * accent, green and red only for status.
+ * Atlas's light theme: a white page, grey cards a step darker than the page
+ * and controls a step darker again, a blue accent, green and red only for
+ * status. (Cards are never lighter than the page: owner's rule.)
  */
 export const ATLAS_LIGHT: AtlasTheme = {
   size: {
@@ -18,7 +19,7 @@ export const ATLAS_LIGHT: AtlasTheme = {
     primaryLowContrast: "#A7C7EA",
     secondaryPositive: "#1A7F37",
     secondaryNegative: "#D70015",
-    secondaryWarning: "#A66300",
+    secondaryWarning: "#9E5E00",
     foreground: "#3C3C43",
     foregroundHighContrast: "#000000",
     foregroundLowContrast: "#6C6C70",
@@ -27,9 +28,9 @@ export const ATLAS_LIGHT: AtlasTheme = {
     foregroundOnPrimary: "#FFFFFF",
     border: "#AEAEB2",
     borderSecondary: "#D1D1D6",
-    backgroundPrimary: "#F2F2F7",
-    backgroundOnPrimary: "#FFFFFF",
-    backgroundControl: "#E5E5EA",
+    backgroundPrimary: "#FFFFFF",
+    backgroundOnPrimary: "#F2F2F7",
+    backgroundControl: "#DEDEE3",
   },
   typography: ATLAS_TYPOGRAPHY,
   isDarkTheme: false,

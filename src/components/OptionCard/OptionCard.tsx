@@ -36,7 +36,12 @@ const OptionCard = ({
       accessibilityState={
         isRadio ? { selected, disabled } : { checked: selected, disabled }
       }
-      style={[styles.card, selected && styles.cardSelected, containerStyle]}
+      style={[
+        styles.card,
+        selected && styles.cardSelected,
+        disabled && styles.cardDisabled,
+        containerStyle,
+      ]}
     >
       <View style={styles.text}>
         {children ?? (
@@ -59,7 +64,6 @@ const OptionCard = ({
         testID={testID ? `${testID}-indicator` : undefined}
         style={[
           isRadio ? styles.ring : styles.box,
-          disabled && !selected && styles.indicatorDisabled,
           selected && styles.indicatorSelected,
           selected && !isRadio && styles.boxSelected,
         ]}
@@ -85,6 +89,9 @@ const OptionCard = ({
 
 export default OptionCard;
 
+/** Opacity of a disabled option, the same as a disabled Button's. */
+const OPTION_DISABLED_OPACITY = 0.4;
+
 // Theme tokens only (plan D6). The card takes the theme's `borderRadius` as
 // is, like Button and TextInput. The ring, dot and box are drawn the way
 // RadioOptionItem and CheckboxOptionItem draw theirs: sizes from `baseSize`,
@@ -108,6 +115,11 @@ const useStyles = () =>
           },
           cardSelected: {
             borderColor: t.colors.primary,
+          },
+          // A disabled option keeps its own colours and fades as a whole,
+          // like a disabled Button.
+          cardDisabled: {
+            opacity: OPTION_DISABLED_OPACITY,
           },
           text: {
             flex: 1,
@@ -135,9 +147,6 @@ const useStyles = () =>
             borderColor: t.colors.foregroundLowContrast,
             alignItems: "center",
             justifyContent: "center",
-          },
-          indicatorDisabled: {
-            borderColor: t.colors.backgroundOnPrimary,
           },
           indicatorSelected: {
             borderColor: t.colors.primary,
