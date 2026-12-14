@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, jest } from "@jest/globals";
 import React, { useEffect } from "react";
 import {
+  BackHandler,
   DeviceEventEmitter,
   Dimensions,
   Platform,
@@ -232,6 +233,107 @@ describe("Sheet", () => {
       await rerenderWith({ open: true });
       await fireEvent(screen.getByTestId("form-sheet-mock"), "didDisappear");
       expect(screen.getByText("Moderate")).toBeTruthy();
+    });
+  });
+
+  // The guard for a sheet holding unsaved edits. The native sheet does the
+  // blocking (iOS only in react-native-screens 4.30); Sheet passes the flag
+  // and the callback through and keeps closing from code working.
+  describe("dismiss guard", () => {
+    it("passes preventDismiss to the native sheet as preventNativeDismiss, false by default", async () => {
+      const { rerenderWith } = await renderSheet();
+      expect(formSheet().props.preventNativeDismiss).toBe(false);
+      await rerenderWith({ preventDismiss: true });
+      expect(formSheet().props.preventNativeDismiss).toBe(true);
+      await rerenderWith({ preventDismiss: false });
+      expect(formSheet().props.preventNativeDismiss).toBe(false);
+    });
+
+    it("calls onDismissPrevented, not setOpen, when a blocked swipe or backdrop tap is reported", async () => {
+      await onIOS("26.0", async () => {
+        const onDismissPrevented = jest.fn<() => void>();
+        const { setOpen } = await renderSheet({
+          preventDismiss: true,
+          onDismissPrevented,
+          children: <Text>Notes</Text>,
+        });
+        await fireEvent(
+          screen.getByTestId("form-sheet-mock"),
+          "nativeDismissPrevented"
+        );
+        expect(onDismissPrevented).toHaveBeenCalledTimes(1);
+        expect(setOpen).not.toHaveBeenCalled();
+        expect(formSheet().props.isOpen).toBe(true);
+        expect(screen.getByText("Notes")).toBeTruthy();
+      });
+    });
+
+    it("ignores a prevented event when no onDismissPrevented is given", async () => {
+      const { setOpen } = await renderSheet({ preventDismiss: true });
+      await fireEvent(
+        screen.getByTestId("form-sheet-mock"),
+        "nativeDismissPrevented"
+      );
+      expect(setOpen).not.toHaveBeenCalled();
+    });
+
+    it("still calls setOpen(false) on a native dismiss while preventDismiss is false", async () => {
+      const onDismissPrevented = jest.fn<() => void>();
+      const { setOpen } = await renderSheet({
+        preventDismiss: false,
+        onDismissPrevented,
+      });
+      await fireEvent(screen.getByTestId("form-sheet-mock"), "nativeDismiss");
+      expect(setOpen).toHaveBeenCalledTimes(1);
+      expect(setOpen).toHaveBeenCalledWith(false);
+      expect(onDismissPrevented).not.toHaveBeenCalled();
+    });
+
+    it("closes from code (open={false}) while preventDismiss is true", async () => {
+      const onDismissPrevented = jest.fn<() => void>();
+      const { rerenderWith, setOpen } = await renderSheet({
+        preventDismiss: true,
+        onDismissPrevented,
+        children: <Text>Notes</Text>,
+      });
+      await rerenderWith({ open: false });
+      expect(formSheet().props.isOpen).toBe(false);
+      expect(formSheet().props.preventNativeDismiss).toBe(true);
+
+      await fireEvent(screen.getByTestId("form-sheet-mock"), "didDisappear");
+      expect(screen.queryByText("Notes")).toBeNull();
+      expect(setOpen).not.toHaveBeenCalled();
+      expect(onDismissPrevented).not.toHaveBeenCalled();
+    });
+
+    // react-native-screens 4.30 leaves preventNativeDismiss unimplemented on
+    // Android (FormSheetHostViewManager.setPreventNativeDismiss is a TODO),
+    // and Back goes to the sheet's own dialog window, never to JS BackHandler.
+    // So on Android Back, the scrim and a swipe still close the sheet and
+    // report onNativeDismiss, which must keep the app's state in step.
+    it("on Android still closes on a native dismiss and adds no BackHandler listener", async () => {
+      await onAndroid(async () => {
+        const addListener = jest.spyOn(BackHandler, "addEventListener");
+        try {
+          const onDismissPrevented = jest.fn<() => void>();
+          const { setOpen } = await renderSheet({
+            preventDismiss: true,
+            onDismissPrevented,
+          });
+          expect(formSheet().props.preventNativeDismiss).toBe(true);
+          expect(addListener).not.toHaveBeenCalled();
+
+          await fireEvent(
+            screen.getByTestId("form-sheet-mock"),
+            "nativeDismiss"
+          );
+          expect(setOpen).toHaveBeenCalledTimes(1);
+          expect(setOpen).toHaveBeenCalledWith(false);
+          expect(onDismissPrevented).not.toHaveBeenCalled();
+        } finally {
+          addListener.mockRestore();
+        }
+      });
     });
   });
 

@@ -20,6 +20,15 @@ export type SheetProps = {
   open: boolean;
   /** Called with false after a swipe, a backdrop tap or Android back. */
   setOpen: (open: boolean) => void;
+  /**
+   * While true, a swipe down or a tap above the sheet doesn't close it (and
+   * setOpen isn't called); onDismissPrevented is called instead. Closing from
+   * code (open={false}) still works. iOS only: on Android, Back, the scrim and
+   * a swipe still close the sheet and call setOpen(false). Default false.
+   */
+  preventDismiss?: boolean;
+  /** Called when the user tried to close the sheet while preventDismiss is true (iOS). */
+  onDismissPrevented?: () => void;
   /** Centred h2 title at the top of the sheet. */
   title?: string;
   /** Low-contrast line under the title. */
@@ -98,6 +107,8 @@ const numberOr = (fallback: number, ...values: unknown[]) => {
 const Sheet = ({
   open,
   setOpen,
+  preventDismiss = false,
+  onDismissPrevented,
   title,
   subtitle,
   headerComponent,
@@ -135,6 +146,14 @@ const Sheet = ({
     }
   }, []);
   const onNativeDismiss = useCallback(() => setOpen(false), [setOpen]);
+  // The native sheet blocks the swipe and backdrop tap itself and reports the
+  // attempt (iOS). react-native-screens 4.30 doesn't implement the guard on
+  // Android, and Back goes to the sheet's own dialog there, never to JS
+  // BackHandler, so Android keeps closing and reporting onNativeDismiss.
+  const onNativeDismissPrevented = useCallback(
+    () => onDismissPrevented?.(),
+    [onDismissPrevented]
+  );
 
   // Workaround 3: Android keyboard padding (see useAndroidKeyboardHeight).
   const keyboardHeight = useAndroidKeyboardHeight(showContent);
@@ -210,6 +229,8 @@ const Sheet = ({
       isOpen={open}
       detents={detents}
       onNativeDismiss={onNativeDismiss}
+      preventNativeDismiss={preventDismiss}
+      onNativeDismissPrevented={onNativeDismissPrevented}
       onDidDisappear={onDidDisappear}
       nativeContainerStyle={nativeContainerStyle}
       // iOS corners stay the system's (concentric on 26+); Android takes the
