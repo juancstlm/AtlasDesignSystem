@@ -88,3 +88,14 @@ As built:
 - `OptionCard` gains `children`. `RadioOptionItem` and `CheckboxOptionItem` are thin wrappers over it. Tests assert that their styles equal OptionCard's and that they are not separate drawings.
 - The suite is 296 tests. Simulator captures of the Radio and Checkbox pages next to their sheets, in Light and Dark, look the same.
 - OneRM (later round): 3 RadioOptionItem and 5 CheckboxOptionItem uses become bordered options. Their lists need a gap between items, and the muscle-group pills and Target Review rows go inside the bordered option.
+
+## Round 3: one standalone option
+
+Rev. 4 (2026-12-14). Owner (verbatim): "Go ahead. Leave the "Item" components here for now and mark them as deprecated. to be removed in a future version as to not break anything right now and then we do a atlas pass on them to move them and in a follow up 4.1.x we remove them for good"
+
+- `OptionCard` is the standalone option (radio, or checkbox with `variant="checkbox"`). `OptionCardGroup` lays out a list of them and tracks the selection.
+- `RadioOptionItem` and `CheckboxOptionItem` stay and keep working, marked `@deprecated` (removal in 4.1) on the component and its props type. CHANGELOG "Deprecated" gives the before/after.
+- The example's Radio Option and Checkbox Option pages are now drawn with `OptionCard`.
+- Next steps:
+  1. The OneRM adoption pass moves its 3 RadioOptionItem and 5 CheckboxOptionItem uses to `OptionCard` / `OptionCardGroup`, with `renderItem` content as children.
+  2. 4.1.x deletes both wrappers, their tests and exports.

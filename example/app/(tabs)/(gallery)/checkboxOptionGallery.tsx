@@ -1,9 +1,14 @@
 import { ScrollView, View, StyleSheet } from "react-native";
-import { useThemedStyle, CheckboxOptionItem } from "atlas-design-system";
+import { useThemedStyle, OptionCard } from "atlas-design-system";
 import { useCallback, useState } from "react";
 
 import CustomItem from "@/components/CustomView";
 
+/**
+ * Single checkbox options on their own, as `OptionCard variant="checkbox"`
+ * draws them (the same option the Checkbox picker sheet lists).
+ * `CheckboxOptionItem` is deprecated in favour of this.
+ */
 export default function CheckboxOptionGallery() {
   const styles = useStyles().styles;
 
@@ -18,41 +23,34 @@ export default function CheckboxOptionGallery() {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.section}>
-        <CheckboxOptionItem
-          option={{
-            label: "Blue",
-            value: "blue",
-            selected: checked.includes("blue"),
-          }}
-          onPress={toggle}
+        <OptionCard
+          variant="checkbox"
+          label="Blue"
+          selected={checked.includes("blue")}
+          onPress={() => toggle("blue")}
         />
-        <CheckboxOptionItem
-          option={{
-            label: "Red",
-            value: "red",
-            selected: checked.includes("red"),
-            description: "With a subtitle",
-          }}
-          onPress={toggle}
+        <OptionCard
+          variant="checkbox"
+          label="Red"
+          description="With a subtitle"
+          selected={checked.includes("red")}
+          onPress={() => toggle("red")}
         />
-        <CheckboxOptionItem
-          option={{
-            label: "Salmon",
-            value: "salmon",
-            selected: checked.includes("salmon"),
-          }}
-          onPress={toggle}
+        <OptionCard
+          variant="checkbox"
+          label="Salmon"
+          selected={checked.includes("salmon")}
+          onPress={() => toggle("salmon")}
           disabled
         />
-        <CheckboxOptionItem
-          option={{
-            label: "Green",
-            value: "green",
-            selected: checked.includes("green"),
-          }}
-          onPress={toggle}
-          renderItem={({ value }) => <CustomItem color={value} />}
-        />
+        <OptionCard
+          variant="checkbox"
+          label="Green"
+          selected={checked.includes("green")}
+          onPress={() => toggle("green")}
+        >
+          <CustomItem color="green" />
+        </OptionCard>
       </View>
     </ScrollView>
   );

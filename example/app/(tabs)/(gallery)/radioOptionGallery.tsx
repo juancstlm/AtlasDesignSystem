@@ -1,8 +1,14 @@
 import { ScrollView, View, StyleSheet } from "react-native";
-import { useThemedStyle, RadioOptionItem } from "atlas-design-system";
+import { useThemedStyle, OptionCard } from "atlas-design-system";
 import { useCallback, useState } from "react";
+
 import CustomItem from "@/components/CustomView";
 
+/**
+ * Single radio options on their own, as `OptionCard` draws them (the same
+ * option the picker sheets list). `RadioOptionItem` is deprecated in favour of
+ * this.
+ */
 export default function RadioOptionGallery() {
   const styles = useStyles().styles;
 
@@ -11,41 +17,30 @@ export default function RadioOptionGallery() {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.section}>
-        <RadioOptionItem
-          option={{
-            label: "Blue",
-            value: "blue",
-            selected: selection === "blue",
-          }}
-          onPress={setSelection}
+        <OptionCard
+          label="Blue"
+          selected={selection === "blue"}
+          onPress={() => setSelection("blue")}
         />
-        <RadioOptionItem
-          option={{
-            label: "Red",
-            value: "red",
-            selected: selection === "red",
-            description: "With a subtitle",
-          }}
-          onPress={setSelection}
+        <OptionCard
+          label="Red"
+          description="With a subtitle"
+          selected={selection === "red"}
+          onPress={() => setSelection("red")}
         />
-        <RadioOptionItem
-          option={{
-            label: "Salmon",
-            value: "salmon",
-            selected: selection === "salmon",
-          }}
-          onPress={setSelection}
+        <OptionCard
+          label="Salmon"
+          selected={selection === "salmon"}
+          onPress={() => setSelection("salmon")}
           disabled
         />
-        <RadioOptionItem
-          option={{
-            label: "Green",
-            value: "green",
-            selected: selection === "green",
-          }}
-          onPress={setSelection}
-          renderItem={({ value }) => <CustomItem color={value} />}
-        />
+        <OptionCard
+          label="Green"
+          selected={selection === "green"}
+          onPress={() => setSelection("green")}
+        >
+          <CustomItem color="green" />
+        </OptionCard>
       </View>
     </ScrollView>
   );
